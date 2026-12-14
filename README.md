@@ -32,6 +32,17 @@ engagement. Nothing leaves your machine.
 
 (coming with the first UI milestone)
 
+## Security
+
+Engagement data lives under `./data`, one directory per engagement. The SQLite
+file in each directory holds plaintext secrets: every password and hash that a
+tool reported as working. Keep that directory on encrypted storage, back it up
+only to encrypted media, and delete it when the engagement closes.
+
+The server binds to localhost and has no authentication. Do not expose it on a
+network. Secrets are masked in every page, listing and report; revealing one is
+a deliberate action that is written to the engagement's audit log.
+
 ## Contribute
 
 See `CONTRIBUTING.md` (coming in v0.1). A new parser or coverage rule is one
