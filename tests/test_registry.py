@@ -83,6 +83,7 @@ def test_migrations_create_all_tables(tmp_path: Path) -> None:
         "evidence",
         "quarantine",
         "audit_log",
+        "waivers",
         "alembic_version",
     }
     assert expected <= tables
