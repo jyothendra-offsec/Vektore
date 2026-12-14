@@ -23,6 +23,7 @@ dev = [
     "pytest>=8.2",
     "httpx2>=0.1",
     "ruff>=0.5",
+    "markdown-it-py>=3.0",
 ]
 
 [build-system]
