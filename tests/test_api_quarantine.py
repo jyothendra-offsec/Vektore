@@ -12,6 +12,7 @@ from pentest_state.app import create_app
 from pentest_state.config import Settings
 from pentest_state.parsers import register_parser
 from pentest_state.parsers.base import FactRecord, HostRecord, HostRef, Record, ServiceRecord
+from pentest_state.services.scope import ScopeMatcher
 from pentest_state.storage.models import AuditLog, Host, Quarantine, Service
 from pentest_state.storage.registry import get_engine, load_engagement, reset_engine_cache
 
@@ -143,3 +144,43 @@ def test_admit_requires_a_value_and_a_reason(client: TestClient) -> None:
         ).status_code
         == 422
     )
+
+
+def _scope_matcher(data_dir: Path) -> ScopeMatcher:
+    return ScopeMatcher(load_engagement(data_dir, "lab").scope)
+
+
+def test_admit_domain_is_exact_not_subdomain(client: TestClient, data_dir: Path) -> None:
+    # Admitting corp.example.com must NOT pull in a.corp.example.com.
+    response = client.post(
+        "/api/engagements/lab/quarantine/admit",
+        json={"value": "corp.example.com", "reason": "this host is in scope"},
+    )
+    assert response.status_code == 200, response.text
+    scope = {s.value for s in load_engagement(data_dir, "lab").scope}
+    assert "corp.example.com" in scope
+    matcher = _scope_matcher(data_dir)
+    assert matcher.name_in_scope("corp.example.com")
+    assert not matcher.name_in_scope("a.corp.example.com")
+
+
+def test_admit_wildcard_domain_matches_subdomains(client: TestClient, data_dir: Path) -> None:
+    # The operator opts into the subtree explicitly with a wildcard.
+    response = client.post(
+        "/api/engagements/lab/quarantine/admit",
+        json={"value": "*.corp.example.com", "reason": "whole subtree is in scope"},
+    )
+    assert response.status_code == 200, response.text
+    matcher = _scope_matcher(data_dir)
+    assert matcher.name_in_scope("corp.example.com")
+    assert matcher.name_in_scope("a.corp.example.com")
+
+
+def test_admit_ipv6_host_becomes_128(client: TestClient, data_dir: Path) -> None:
+    response = client.post(
+        "/api/engagements/lab/quarantine/admit",
+        json={"value": "2001:db8::1", "reason": "ipv6 host confirmed in scope"},
+    )
+    assert response.status_code == 200, response.text
+    scope = {s.value for s in load_engagement(data_dir, "lab").scope}
+    assert "2001:db8::1/128" in scope

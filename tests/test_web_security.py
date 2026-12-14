@@ -48,7 +48,7 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
                     ip=None, names=[HostName(name=f"{XSS}.corp.example", kind="fqdn")], locator="/h"
                 )
             ],
-            ScopeMatcher([ScopeItem("domain", "corp.example")]),
+            ScopeMatcher([ScopeItem("domain", "*.corp.example")]),
         )
     with TestClient(create_app(settings), base_url="http://localhost") as c:
         yield c

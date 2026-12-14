@@ -36,7 +36,7 @@ from pentest_state.storage.registry import (
     reset_engine_cache,
 )
 
-SCOPE = ScopeMatcher([ScopeItem("cidr", "10.0.0.0/24"), ScopeItem("domain", "corp.example")])
+SCOPE = ScopeMatcher([ScopeItem("cidr", "10.0.0.0/24"), ScopeItem("domain", "*.corp.example")])
 
 
 @pytest.fixture
