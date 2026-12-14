@@ -41,7 +41,9 @@ written to the engagement's audit log.
 
 ## Reporting a vulnerability
 
-If you find a security problem in pentest-state itself, please open a private
-report through the repository's security advisory feature rather than a public
-issue, and give enough detail to reproduce it. We will acknowledge the report
-and work with you on a fix before any public disclosure.
+If you find a security problem in pentest-state itself, please report it through
+GitHub's private vulnerability reporting on this repository (the **Report a
+vulnerability** button under the **Security** tab) rather than opening a public
+issue. Give enough detail to reproduce it. There is no email contact for
+security reports; use the private advisory so the report stays confidential. We
+will acknowledge it and work with you on a fix before any public disclosure.
