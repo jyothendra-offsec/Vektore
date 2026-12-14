@@ -1,4 +1,4 @@
-"""nmap -oX parser, tested against real scan files kept in incoming/ (not committed)."""
+"""nmap -oX parser, tested against real scan files from python-libnmap."""
 
 from datetime import datetime
 from pathlib import Path
@@ -9,13 +9,10 @@ from pentest_state.parsers import detect_parser, find_parser
 from pentest_state.parsers.base import FactRecord, HostRecord, HostRef, ServiceRecord, ServiceRef
 from pentest_state.parsers.nmap import NmapXmlParser
 
-INCOMING = Path(__file__).resolve().parents[1] / "incoming"
-DIONAEA = INCOMING / "dionaea_scan.xml"
-BANNER = INCOMING / "1_hosts_banner_ports.xml"
-DOWN = INCOMING / "1_hosts_down.xml"
-
-pytestmark = pytest.mark.skipif(not DIONAEA.exists(), reason="real nmap samples not present")
-
+FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "python-libnmap"
+DIONAEA = FIXTURES / "dionaea_scan.xml"
+BANNER = FIXTURES / "1_hosts_banner_ports.xml"
+DOWN = FIXTURES / "1_hosts_down.xml"
 
 def parse(path: Path) -> list:  # noqa: ANN401
     return list(NmapXmlParser().parse(path))

@@ -14,11 +14,8 @@ from pentest_state.storage.models import EntityType, Fact, Host, Quarantine, Ser
 from pentest_state.storage.queries import current_facts
 from pentest_state.storage.registry import get_engine, reset_engine_cache
 
-INCOMING = Path(__file__).resolve().parents[1] / "incoming"
-DIONAEA = INCOMING / "dionaea_scan.xml"
-
-pytestmark = pytest.mark.skipif(not DIONAEA.exists(), reason="real nmap samples not present")
-
+FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "python-libnmap"
+DIONAEA = FIXTURES / "dionaea_scan.xml"
 
 @pytest.fixture
 def data_dir(tmp_path: Path) -> Path:
