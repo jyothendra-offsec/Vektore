@@ -14,6 +14,7 @@ DIONAEA = FIXTURES / "dionaea_scan.xml"
 BANNER = FIXTURES / "1_hosts_banner_ports.xml"
 DOWN = FIXTURES / "1_hosts_down.xml"
 
+
 def parse(path: Path) -> list:  # noqa: ANN401
     return list(NmapXmlParser().parse(path))
 
@@ -34,6 +35,10 @@ def fact(records: list, key: str, entity: object | None = None) -> FactRecord:
     matches = [f for f in facts(records, key) if entity is None or f.entity == entity]
     assert len(matches) == 1, f"{key}: {len(matches)} matches"
     return matches[0]
+
+
+def test_xml_uploads_are_capped_until_streaming_parse() -> None:
+    assert NmapXmlParser().max_bytes == 25 * 1024 * 1024
 
 
 def test_registered_and_detected() -> None:

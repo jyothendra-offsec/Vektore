@@ -43,6 +43,20 @@ class LineParser:
             )
 
 
+class SmallCapParser(LineParser):
+    """Like LineParser but declares its own, smaller size limit."""
+
+    name = "small"
+    max_bytes = 16
+
+    def detect(self, filename: str, head: bytes) -> bool:
+        return head.startswith(b"SMALL\n")
+
+    def parse(self, path: Path) -> Iterator[Record]:
+        for number, line in enumerate(path.read_text().splitlines()[1:], start=2):
+            yield HostRecord(ip=line, locator=f"line {number}")
+
+
 @pytest.fixture
 def data_dir(tmp_path: Path) -> Path:
     return tmp_path / "data"
@@ -52,7 +66,11 @@ def data_dir(tmp_path: Path) -> Path:
 def client(data_dir: Path) -> Iterator[TestClient]:
     reset_engine_cache()
     settings = Settings(data_dir=data_dir, max_upload_bytes=64)
-    with register_parser(LineParser()), register_parser(FailingParser()):
+    with (
+        register_parser(LineParser()),
+        register_parser(FailingParser()),
+        register_parser(SmallCapParser()),
+    ):
         client = TestClient(create_app(settings), base_url="http://localhost")
         client.post(
             "/api/engagements", json={"slug": "acme", "name": "ACME", "scope": ["10.0.0.0/24"]}
@@ -100,6 +118,12 @@ def tmp_parent(path: Path) -> Path:
 def test_upload_too_large_is_413(client: TestClient) -> None:
     response = upload(client, b"LINES\n" + b"10.0.0.5\n" * 20)
     assert response.status_code == 413
+
+
+def test_parser_specific_cap_applies(client: TestClient) -> None:
+    assert upload(client, b"SMALL\n10.0.0.5\n").status_code == 201
+    assert upload(client, b"SMALL\n10.0.0.5\n10.0.0.6\n").status_code == 413
+    assert upload(client, b"SMALL\n10.0.0.5\n10.0.0.6\n", parser="small").status_code == 413
 
 
 def test_upload_unknown_format_is_415(client: TestClient) -> None:
