@@ -17,7 +17,8 @@ one persistent model of an engagement. It never runs tools itself.
 | Observations | Facts, services and hosts record `observed_at`, taken from the tool output when it has a timestamp and otherwise the upload time. Current state is the newest observation, not the last upload | Testers upload files out of order. |
 | Parsers | A parser declares `name`, `detect()` and `parse()`; `parse()` yields records that reference entities by natural key. `services/ingest.py` resolves keys to ids and writes provenance | A parser is one file plus one test and never touches the database. |
 | Attempts | `result` is `success`, `fail` or `untested`; `source` is `parsed` or `user` | NetExec results feed the ledger; users add the rest by hand. |
-| Rules | YAML files evaluated by a fixed set of predicates in `rules/matcher.py`. No eval, no code in YAML | A rule is one file plus one test. |
+| Rules | YAML files evaluated by a fixed set of predicates in `rules/predicates.py`. No eval, no code in YAML. A rule names a `scope` (the entity it runs over: host, service, engagement, credential, domain or principal) and a `kind` (coverage = not yet checked, weakness = a risk observed) | A rule is one YAML file plus one test. A predicate is one function. |
+| Principals | The lockout rule runs over principals: login identities (username, domain) taken from the attempt ledger, so it works from NetExec output alone without a BloodHound import | Failed logins never create directory accounts. |
 | Network exposure | Binds `127.0.0.1` by default. Compose publishes `127.0.0.1:8000` only. Trusted-host allowlist and an Origin check on mutating requests | Single-user local tool without authentication. |
 
 ## Layout
