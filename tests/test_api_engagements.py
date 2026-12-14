@@ -25,6 +25,7 @@ def test_create_and_list_engagements(client: TestClient) -> None:
         {"kind": "cidr", "value": "10.0.0.0/24"},
         {"kind": "domain", "value": "corp.example"},
     ]
+    assert data["created_at"].endswith("Z") or data["created_at"].endswith("+00:00")
     assert client.get("/api/engagements").json()[0]["slug"] == "acme"
     assert client.get("/api/engagements/acme").json()["name"] == "ACME Corp"
 
