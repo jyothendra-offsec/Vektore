@@ -1,0 +1,101 @@
+"""Server-rendered pages for the ledger, quarantine review and engagement home."""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from pentest_state.app import create_app
+from pentest_state.config import Settings
+from pentest_state.parsers import register_parser
+from pentest_state.parsers.base import HostRecord, HostRef, Record, ServiceRecord
+from pentest_state.storage.registry import reset_engine_cache
+
+
+class TwoHostParser:
+    name = "twohost"
+
+    def detect(self, filename: str, head: bytes) -> bool:
+        return head.startswith(b"TWOHOST\n")
+
+    def parse(self, path: Path) -> Iterator[Record]:
+        for ip in ("10.0.0.5", "203.0.113.9"):
+            yield HostRecord(ip=ip, locator=f"/{ip}")
+            yield ServiceRecord(
+                host=HostRef(ip=ip), port=445, proto="tcp", state="open", locator=f"/{ip}/s"
+            )
+
+
+@pytest.fixture
+def client(tmp_path: Path) -> Iterator[TestClient]:
+    reset_engine_cache()
+    with register_parser(TwoHostParser()):
+        c = TestClient(
+            create_app(Settings(data_dir=tmp_path / "data")), base_url="http://localhost"
+        )
+        c.post("/api/engagements", json={"slug": "lab", "name": "Lab", "scope": ["10.0.0.0/24"]})
+        c.post(
+            "/api/engagements/lab/uploads", files={"file": ("f.txt", b"TWOHOST\n", "text/plain")}
+        )
+        yield c
+
+
+def test_engagement_home_links_to_sections(client: TestClient) -> None:
+    response = client.get("/engagements/lab")
+    assert response.status_code == 200
+    body = response.text
+    for href in (
+        "/engagements/lab/missing",
+        "/engagements/lab/attempts",
+        "/engagements/lab/quarantine",
+        "/api/engagements/lab/report.md",
+    ):
+        assert href in body
+
+
+def test_attempts_page_lists_and_has_form(client: TestClient) -> None:
+    response = client.get("/engagements/lab/attempts")
+    assert response.status_code == 200
+    assert "<form" in response.text
+    assert 'method="post"' in response.text.lower()
+
+
+def test_add_attempt_via_form_redirects_and_persists(client: TestClient) -> None:
+    response = client.post(
+        "/engagements/lab/attempts",
+        data={
+            "tool": "manual",
+            "target": "10.0.0.5",
+            "technique": "rdp",
+            "result": "fail",
+            "note": "by hand",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert client.get("/api/engagements/lab/attempts").json()[0]["tool"] == "manual"
+
+
+def test_quarantine_page_lists_pending(client: TestClient) -> None:
+    response = client.get("/engagements/lab/quarantine")
+    assert response.status_code == 200
+    assert "203.0.113.9" in response.text
+    assert "<form" in response.text
+
+
+def test_discard_via_form_redirects(client: TestClient) -> None:
+    row_id = client.get("/api/engagements/lab/quarantine").json()[0]["id"]
+    response = client.post(f"/engagements/lab/quarantine/{row_id}/discard", follow_redirects=False)
+    assert response.status_code == 303
+    assert row_id not in [r["id"] for r in client.get("/api/engagements/lab/quarantine").json()]
+
+
+def test_admit_via_form_redirects_and_widens_scope(client: TestClient) -> None:
+    response = client.post(
+        "/engagements/lab/quarantine/admit",
+        data={"scope": "203.0.113.9"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert client.get("/api/engagements/lab/quarantine").json() == []
