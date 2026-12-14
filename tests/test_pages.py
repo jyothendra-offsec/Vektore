@@ -94,7 +94,7 @@ def test_discard_via_form_redirects(client: TestClient) -> None:
 def test_admit_via_form_redirects_and_widens_scope(client: TestClient) -> None:
     response = client.post(
         "/engagements/lab/quarantine/admit",
-        data={"scope": "203.0.113.9"},
+        data={"value": "203.0.113.9", "reason": "client confirmed in scope"},
         follow_redirects=False,
     )
     assert response.status_code == 303

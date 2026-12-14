@@ -84,26 +84,32 @@ def test_discard_one_row(client: TestClient, data_dir: Path) -> None:
         assert len(audit) == 1
 
 
-def test_admit_scope_replays_now_in_scope_records(client: TestClient, data_dir: Path) -> None:
-    response = client.post("/api/engagements/lab/quarantine/admit", json={"scope": "203.0.113.9"})
+def test_admit_entry_replays_now_in_scope_records(client: TestClient, data_dir: Path) -> None:
+    response = client.post(
+        "/api/engagements/lab/quarantine/admit",
+        json={"value": "203.0.113.9", "reason": "client confirmed this host is in scope"},
+    )
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["admitted"] == 3
     assert body["still_quarantined"] == 0
     assert counts(data_dir) == {"hosts": 2, "services": 2, "pending": 0}
-    # the new scope entry is persisted
+    # the admitted host is added as exactly its own /32, never wider
     scope = {s.value for s in load_engagement(data_dir, "lab").scope}
     assert "203.0.113.9/32" in scope
     with Session(get_engine(data_dir, "lab")) as s:
-        assert s.scalars(select(AuditLog).where(AuditLog.action == "scope.admit")).all()
+        admit = s.scalars(select(AuditLog).where(AuditLog.action == "scope.admit")).one()
+        assert admit.detail["reason"] == "client confirmed this host is in scope"
+        assert admit.detail["scope"] == "203.0.113.9/32"
         # the admitted host now carries its fact with provenance
         host = s.scalar(select(Host).where(Host.ip == "203.0.113.9"))
         assert host is not None
 
 
-def test_admit_unrelated_scope_leaves_rows_pending(client: TestClient, data_dir: Path) -> None:
+def test_admit_unrelated_host_leaves_rows_pending(client: TestClient, data_dir: Path) -> None:
     response = client.post(
-        "/api/engagements/lab/quarantine/admit", json={"scope": "198.51.100.0/24"}
+        "/api/engagements/lab/quarantine/admit",
+        json={"value": "198.51.100.7", "reason": "separate host, also in scope"},
     )
     assert response.status_code == 200
     body = response.json()
@@ -112,8 +118,28 @@ def test_admit_unrelated_scope_leaves_rows_pending(client: TestClient, data_dir:
     assert counts(data_dir)["pending"] == 3
 
 
-def test_admit_empty_scope_is_422(client: TestClient) -> None:
+def test_admit_refuses_a_wider_cidr(client: TestClient, data_dir: Path) -> None:
+    response = client.post(
+        "/api/engagements/lab/quarantine/admit",
+        json={"value": "203.0.113.0/24", "reason": "trying to widen"},
+    )
+    assert response.status_code == 422
+    # nothing was admitted and no scope entry was added
+    assert counts(data_dir)["pending"] == 3
+    scope = {s.value for s in load_engagement(data_dir, "lab").scope}
+    assert "203.0.113.0/24" not in scope
+
+
+def test_admit_requires_a_value_and_a_reason(client: TestClient) -> None:
     assert (
-        client.post("/api/engagements/lab/quarantine/admit", json={"scope": "  "}).status_code
+        client.post(
+            "/api/engagements/lab/quarantine/admit", json={"value": "  ", "reason": "x"}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/engagements/lab/quarantine/admit", json={"value": "203.0.113.9", "reason": " "}
+        ).status_code
         == 422
     )
