@@ -26,11 +26,11 @@ src/pentest_state/
   config.py     settings from PENTEST_STATE_* environment variables
   security.py   Origin check middleware
   storage/      models, per-engagement engine registry, evidence store
+  storage/migrations/  Alembic migrations, applied per engagement file on first open
   parsers/      parser SDK and parsers
   rules/        rule loader, matcher, built-in YAML rules
   services/     ingest, scope, merge, report
   web/          routers and templates
 tests/
   fixtures/     synthetic samples only
-alembic/        migrations, applied per engagement file on first open
 ```
