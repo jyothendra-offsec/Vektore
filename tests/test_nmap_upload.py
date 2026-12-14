@@ -17,6 +17,7 @@ from pentest_state.storage.registry import get_engine, reset_engine_cache
 FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "python-libnmap"
 DIONAEA = FIXTURES / "dionaea_scan.xml"
 
+
 @pytest.fixture
 def data_dir(tmp_path: Path) -> Path:
     return tmp_path / "data"
