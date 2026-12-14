@@ -10,6 +10,7 @@ from pentest_state.parsers.base import (
     AttemptRecord,
     CredentialRef,
     FactRecord,
+    HostName,
     HostRecord,
     HostRef,
     ServiceRecord,
@@ -291,3 +292,34 @@ def test_findings_sorted_by_severity(session: Session, tmp_path: Path) -> None:
     )
     findings = evaluate(session, rules)
     assert ids(findings) == ["high-one", "info-one"]
+
+
+def test_command_values_are_shell_quoted(session: Session, tmp_path: Path) -> None:
+    # A hostname with a shell metacharacter must be quoted, not interpolated raw.
+    ingest(
+        session,
+        tmp_path,
+        [
+            HostRecord(
+                ip=None,
+                names=[HostName(name="a;rm -rf x.corp.example", kind="fqdn")],
+                locator="/h",
+            ),
+        ],
+    )
+    # This engagement's scope has corp.example, so the name-only host is in scope.
+    rules = rule(
+        "id: x\ntitle: T\nscope: host\nwhen:\n  - host.lacks_fact: zzz\nadvice: a\ncommand: nxc smb {host}\n"
+    )
+    findings = evaluate(session, rules)
+    assert len(findings) == 1
+    assert findings[0].command == "nxc smb 'a;rm -rf x.corp.example'"
+    assert findings[0].command_note is None
+
+
+def test_command_with_control_char_value_is_omitted(session: Session, tmp_path: Path) -> None:
+    from pentest_state.rules.matcher import _render_command
+
+    command, note = _render_command("nxc smb {host}", {"host": "a\nb"})
+    assert command is None
+    assert "control characters" in note
