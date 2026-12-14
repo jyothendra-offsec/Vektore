@@ -17,10 +17,15 @@ DIONAEA = FIXTURES / "dionaea_scan.xml"
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
     reset_engine_cache()
-    with TestClient(create_app(Settings(data_dir=tmp_path / "data")), base_url="http://localhost") as c:
+    with TestClient(
+        create_app(Settings(data_dir=tmp_path / "data")), base_url="http://localhost"
+    ) as c:
         c.post("/api/engagements", json={"slug": "lab", "name": "Lab", "scope": ["172.28.0.0/16"]})
         with DIONAEA.open("rb") as fh:
-            c.post("/api/engagements/lab/uploads", files={"file": (DIONAEA.name, fh, "application/xml")})
+            c.post(
+                "/api/engagements/lab/uploads",
+                files={"file": (DIONAEA.name, fh, "application/xml")},
+            )
         yield c
 
 
@@ -44,7 +49,8 @@ def test_report_is_markdown_with_findings_and_evidence(client: TestClient) -> No
 
 def test_report_excludes_waived_findings(client: TestClient) -> None:
     finding = next(
-        f for f in client.get("/api/engagements/lab/findings").json()
+        f
+        for f in client.get("/api/engagements/lab/findings").json()
         if f["rule_id"] == "smb-signing-disabled"
     )
     client.post(

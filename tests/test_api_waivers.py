@@ -24,7 +24,10 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
     with TestClient(create_app(Settings(data_dir=data_dir)), base_url="http://localhost") as c:
         c.post("/api/engagements", json={"slug": "lab", "name": "Lab", "scope": ["172.28.0.0/16"]})
         with DIONAEA.open("rb") as fh:
-            c.post("/api/engagements/lab/uploads", files={"file": (DIONAEA.name, fh, "application/xml")})
+            c.post(
+                "/api/engagements/lab/uploads",
+                files={"file": (DIONAEA.name, fh, "application/xml")},
+            )
         c._data_dir = data_dir  # type: ignore[attr-defined]
         yield c
 

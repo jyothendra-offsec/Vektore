@@ -27,8 +27,12 @@ class TwoHostParser:
     def parse(self, path: Path) -> Iterator[Record]:
         for ip, loc in (("10.0.0.5", "/h1"), ("203.0.113.9", "/h2")):
             yield HostRecord(ip=ip, locator=loc)
-            yield ServiceRecord(host=HostRef(ip=ip), port=445, proto="tcp", state="open", locator=f"{loc}/s")
-            yield FactRecord(entity=HostRef(ip=ip), key="smb.signing_required", value=False, locator=f"{loc}/f")
+            yield ServiceRecord(
+                host=HostRef(ip=ip), port=445, proto="tcp", state="open", locator=f"{loc}/s"
+            )
+            yield FactRecord(
+                entity=HostRef(ip=ip), key="smb.signing_required", value=False, locator=f"{loc}/f"
+            )
 
 
 @pytest.fixture
@@ -42,7 +46,9 @@ def client(data_dir: Path) -> Iterator[TestClient]:
     with register_parser(TwoHostParser()):
         c = TestClient(create_app(Settings(data_dir=data_dir)), base_url="http://localhost")
         c.post("/api/engagements", json={"slug": "lab", "name": "Lab", "scope": ["10.0.0.0/24"]})
-        r = c.post("/api/engagements/lab/uploads", files={"file": ("f.txt", b"TWOHOST\n", "text/plain")})
+        r = c.post(
+            "/api/engagements/lab/uploads", files={"file": ("f.txt", b"TWOHOST\n", "text/plain")}
+        )
         assert r.status_code == 201, r.text
         yield c
 
@@ -56,7 +62,9 @@ def counts(data_dir: Path) -> dict[str, int]:
         }
 
 
-def test_in_scope_host_imported_out_of_scope_quarantined(client: TestClient, data_dir: Path) -> None:
+def test_in_scope_host_imported_out_of_scope_quarantined(
+    client: TestClient, data_dir: Path
+) -> None:
     assert counts(data_dir) == {"hosts": 1, "services": 1, "pending": 3}
     rows = client.get("/api/engagements/lab/quarantine").json()
     assert len(rows) == 3
@@ -94,7 +102,9 @@ def test_admit_scope_replays_now_in_scope_records(client: TestClient, data_dir: 
 
 
 def test_admit_unrelated_scope_leaves_rows_pending(client: TestClient, data_dir: Path) -> None:
-    response = client.post("/api/engagements/lab/quarantine/admit", json={"scope": "198.51.100.0/24"})
+    response = client.post(
+        "/api/engagements/lab/quarantine/admit", json={"scope": "198.51.100.0/24"}
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["admitted"] == 0
@@ -103,4 +113,7 @@ def test_admit_unrelated_scope_leaves_rows_pending(client: TestClient, data_dir:
 
 
 def test_admit_empty_scope_is_422(client: TestClient) -> None:
-    assert client.post("/api/engagements/lab/quarantine/admit", json={"scope": "  "}).status_code == 422
+    assert (
+        client.post("/api/engagements/lab/quarantine/admit", json={"scope": "  "}).status_code
+        == 422
+    )

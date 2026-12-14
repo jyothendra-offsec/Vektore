@@ -14,7 +14,9 @@ from pentest_state.storage.registry import reset_engine_cache
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
     reset_engine_cache()
-    with TestClient(create_app(Settings(data_dir=tmp_path / "data")), base_url="http://localhost") as c:
+    with TestClient(
+        create_app(Settings(data_dir=tmp_path / "data")), base_url="http://localhost"
+    ) as c:
         c.post("/api/engagements", json={"slug": "lab", "name": "Lab", "scope": ["10.0.0.0/24"]})
         yield c
 
@@ -69,4 +71,10 @@ def test_add_links_known_host(client: TestClient) -> None:
 
 
 def test_add_to_unknown_engagement_404(client: TestClient) -> None:
-    assert client.post("/api/engagements/nope/attempts", json={"tool": "t", "target": "x", "technique": "y", "result": "fail"}).status_code == 404
+    assert (
+        client.post(
+            "/api/engagements/nope/attempts",
+            json={"tool": "t", "target": "x", "technique": "y", "result": "fail"},
+        ).status_code
+        == 404
+    )
