@@ -37,7 +37,8 @@ def test_report_is_markdown_with_findings_and_evidence(client: TestClient) -> No
     assert body.startswith("# ")
     assert "Lab" in body
     assert "172.28.0.0/16" in body
-    # The confirmed weakness and its evidence link appear.
+    # The observed weakness and its evidence link appear.
+    assert "## Observed (tool output)" in body
     assert "SMB signing not required" in body
     assert "172.28.1.3" in body
     assert "smb-security-mode" in body  # the fact locator
@@ -64,9 +65,9 @@ def test_report_excludes_waived_findings(client: TestClient) -> None:
         },
     )
     body = client.get("/api/engagements/lab/report.md").text
-    findings_section = body.split("## Findings", 1)[1].split("##", 1)[0]
+    findings_section = body.split("## Observed (tool output)", 1)[1].split("##", 1)[0]
     assert "SMB signing not required" not in findings_section
-    assert "No confirmed findings." in findings_section
+    assert "No findings observed in tool output." in findings_section
     waived_section = body.split("## Waived", 1)[1]
     assert "SMB signing not required" in waived_section
     assert "accepted risk for this lab host" in waived_section
@@ -83,3 +84,32 @@ def test_evidence_download_is_attachment(client: TestClient) -> None:
 def test_evidence_download_bad_sha_404(client: TestClient) -> None:
     assert client.get("/api/engagements/lab/evidence/" + "a" * 64).status_code == 404
     assert client.get("/api/engagements/lab/evidence/not-a-sha").status_code == 422
+
+
+def test_md_text_escapes_a_link_injection() -> None:
+    from pentest_state.services.report import md_text
+
+    out = md_text("x](http://evil)")
+    assert "](http://evil)" not in out
+    assert out == "x\\]\\(http://evil\\)"
+
+
+def test_md_code_contains_triple_backticks_without_breaking_out() -> None:
+    from pentest_state.services.report import md_code
+
+    out = md_code("a ``` b")
+    # Fence must be longer than the 3-backtick run inside, and the content is preserved.
+    assert out.startswith("````") and out.endswith("````")
+    assert "```" in out
+    # Stripping the outer fence leaves the original run intact.
+    assert "a ``` b" in out
+
+
+def test_md_text_neutralises_html_and_table_pipes() -> None:
+    from pentest_state.services.report import md_text
+
+    out = md_text("<script>|evil|")
+    assert "<script>" not in out
+    assert "&lt;script&gt;" in out
+    assert "\\|evil\\|" in out
+
