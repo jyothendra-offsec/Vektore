@@ -12,6 +12,19 @@ from pentest_state.parsers.base import FactRecord, HostRecord, HostRef, Record
 from pentest_state.storage.registry import reset_engine_cache
 
 
+class FailingParser:
+    """Test-only parser that always fails after yielding one record."""
+
+    name = "failing"
+
+    def detect(self, filename: str, head: bytes) -> bool:
+        return False
+
+    def parse(self, path: Path) -> Iterator[Record]:
+        yield HostRecord(ip="10.0.0.250", locator="line 1")
+        raise ValueError("always fails")
+
+
 class LineParser:
     """Test-only parser: each line is an IP; a line 'bad' raises."""
 
@@ -39,7 +52,7 @@ def data_dir(tmp_path: Path) -> Path:
 def client(data_dir: Path) -> Iterator[TestClient]:
     reset_engine_cache()
     settings = Settings(data_dir=data_dir, max_upload_bytes=64)
-    with register_parser(LineParser()):
+    with register_parser(LineParser()), register_parser(FailingParser()):
         client = TestClient(create_app(settings), base_url="http://localhost")
         client.post(
             "/api/engagements", json={"slug": "acme", "name": "ACME", "scope": ["10.0.0.0/24"]}
@@ -105,6 +118,39 @@ def test_parse_error_is_422_and_leaves_no_evidence(client: TestClient, data_dir:
     assert response.status_code == 422
     assert list((data_dir / "acme" / "evidence").iterdir()) == []
     assert client.get("/api/engagements/acme/uploads").json() == []
+
+
+def test_mid_parse_failure_leaves_database_unchanged(client: TestClient, data_dir: Path) -> None:
+    upload(client, b"LINES\n10.0.0.1\n")
+    before = table_counts(data_dir)
+    response = upload(client, b"LINES\n10.0.0.5\n10.0.0.6\nbad\n")
+    assert response.status_code == 422
+    assert table_counts(data_dir) == before
+    assert before["hosts"] == 1
+
+
+def test_failed_parse_keeps_file_still_referenced_by_evidence(
+    client: TestClient, data_dir: Path
+) -> None:
+    content = b"LINES\n10.0.0.1\n"
+    first = upload(client, content)
+    assert first.status_code == 201
+    sha = first.json()["evidence"]["sha256"]
+    response = upload(client, content, parser="failing")
+    assert response.status_code == 422
+    assert (data_dir / "acme" / "evidence" / sha).read_bytes() == content
+    assert len(client.get("/api/engagements/acme/uploads").json()) == 1
+    assert table_counts(data_dir)["hosts"] == 1
+
+
+def table_counts(data_dir: Path) -> dict[str, int]:
+    from sqlalchemy import text
+
+    from pentest_state.storage.registry import get_engine
+
+    tables = ["hosts", "services", "facts", "evidence", "quarantine", "attempts"]
+    with get_engine(data_dir, "acme").connect() as conn:
+        return {t: conn.execute(text(f"SELECT count(*) FROM {t}")).scalar() for t in tables}  # noqa: S608
 
 
 def test_out_of_scope_rows_reported(client: TestClient) -> None:
