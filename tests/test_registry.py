@@ -77,6 +77,7 @@ def test_migrations_create_all_tables(tmp_path: Path) -> None:
         "domains",
         "accounts",
         "credentials",
+        "credential_validations",
         "facts",
         "attempts",
         "evidence",
