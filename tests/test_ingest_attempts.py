@@ -115,15 +115,34 @@ def test_failure_stores_no_secret_and_no_credential(session: Session, tmp_path: 
     assert "pw-wrong" not in _dump_everything(session)
 
 
-def test_failure_links_existing_credential_by_username(session: Session, tmp_path: Path) -> None:
+def test_failure_links_only_when_secret_matches(session: Session, tmp_path: Path) -> None:
     hosts = [HostRecord(ip="10.0.0.5", locator="/h1"), HostRecord(ip="10.0.0.6", locator="/h2")]
     run(session, tmp_path, b"a", [*hosts, attempt(DC, GOOD, "success", "l1")])
-    run(session, tmp_path, b"b", [attempt(FS, WRONG, "fail", "l2")])
+    run(session, tmp_path, b"b", [attempt(FS, GOOD, "fail", "l2")])
     cred = session.scalars(select(Credential)).one()
     failed = session.scalars(select(Attempt).where(Attempt.result == "fail")).one()
     assert failed.credential_id == cred.id
     assert [v.host.ip for v in cred.validations] == ["10.0.0.5"]
+
+
+def test_failure_with_different_secret_does_not_link(session: Session, tmp_path: Path) -> None:
+    hosts = [HostRecord(ip="10.0.0.5", locator="/h1"), HostRecord(ip="10.0.0.6", locator="/h2")]
+    run(session, tmp_path, b"a", [*hosts, attempt(DC, GOOD, "success", "l1")])
+    run(session, tmp_path, b"b", [attempt(FS, WRONG, "fail", "l2")])
+    failed = session.scalars(select(Attempt).where(Attempt.result == "fail")).one()
+    assert failed.credential_id is None
     assert "pw-wrong" not in _dump_everything(session)
+
+
+def test_failure_without_secret_does_not_link(session: Session, tmp_path: Path) -> None:
+    hosts = [HostRecord(ip="10.0.0.5", locator="/h1"), HostRecord(ip="10.0.0.6", locator="/h2")]
+    run(session, tmp_path, b"a", [*hosts, attempt(DC, GOOD, "success", "l1")])
+    masked = CredentialRef(
+        username="j.doe", domain="corp.example", secret_type="password", secret=None
+    )
+    run(session, tmp_path, b"b", [attempt(FS, masked, "fail", "l2")])
+    failed = session.scalars(select(Attempt).where(Attempt.result == "fail")).one()
+    assert failed.credential_id is None
 
 
 def test_hash_follows_the_same_rules(session: Session, tmp_path: Path) -> None:
