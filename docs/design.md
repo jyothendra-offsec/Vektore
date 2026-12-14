@@ -1,0 +1,36 @@
+# Design
+
+pentest-state ingests output from tools a pentester already ran and keeps
+one persistent model of an engagement. It never runs tools itself.
+
+## Decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Engagement storage | One SQLite file per engagement under `data/<slug>/engagement.db`, WAL mode | Clean per-client archival and deletion. No `engagement_id` column anywhere. |
+| Engagement list | Directory scan of the data dir; metadata in a one-row `engagement` table inside each DB | No extra registry to keep in sync. |
+| Evidence | Raw uploads stored as `data/<slug>/evidence/<sha256>`; original filename kept only as a DB column | Deduplication by content, and uploaded names never become paths. |
+| Facts | One `facts` table: entity type, entity id, key (`smb.signing`), JSON value, evidence id, locator | New fact kinds need no migration. Rules compare typed values. |
+| Host identity | Keyed by IP. FQDN and NetBIOS names stored as aliases. Name-only hosts (from BloodHound) merge with IP hosts when an alias matches | nmap and NetExec speak IPs, BloodHound speaks names. |
+| Scope guard | Out-of-scope entities go to a `quarantine` table with their evidence; a review page admits or discards them | Nothing silently enters the model. |
+| Parsers | A parser declares `name`, `detect()` and `parse()`; `parse()` yields records that reference entities by natural key. `services/ingest.py` resolves keys to ids and writes provenance | A parser is one file plus one test and never touches the database. |
+| Attempts | `result` is `success`, `fail` or `untested`; `source` is `parsed` or `user` | NetExec results feed the ledger; users add the rest by hand. |
+| Rules | YAML files evaluated by a fixed set of predicates in `rules/matcher.py`. No eval, no code in YAML | A rule is one file plus one test. |
+| Network exposure | Binds `127.0.0.1` by default. Compose publishes `127.0.0.1:8000` only. Trusted-host allowlist and an Origin check on mutating requests | Single-user local tool without authentication. |
+
+## Layout
+
+```
+src/pentest_state/
+  app.py        FastAPI factory
+  config.py     settings from PENTEST_STATE_* environment variables
+  security.py   Origin check middleware
+  storage/      models, per-engagement engine registry, evidence store
+  parsers/      parser SDK and parsers
+  rules/        rule loader, matcher, built-in YAML rules
+  services/     ingest, scope, merge, report
+  web/          routers and templates
+tests/
+  fixtures/     synthetic samples only
+alembic/        migrations, applied per engagement file on first open
+```
