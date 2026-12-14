@@ -1,0 +1,53 @@
+name: New parser
+description: Propose support for a tool's output format
+title: "parser: <tool name>"
+labels: [parser]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A parser is one file plus one test — see [CONTRIBUTING.md](../../CONTRIBUTING.md).
+        The most important thing is a real sample of the tool's output. Do not describe
+        a format from memory; we build parsers against real output only.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and version
+      description: Which tool, and which version produced the output.
+      placeholder: "NetExec 1.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command
+      description: The exact command that produces the output you want parsed.
+      placeholder: "nxc smb 10.0.0.0/24 -u users.txt -p passwords.txt --log run.log"
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sanitised sample
+      description: >
+        A small, real sample of the output, with any real hostnames, IPs, and
+        secrets replaced by synthetic values. Do not paste engagement or client data.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: records
+    attributes:
+      label: What it should produce
+      description: >
+        Which records the parser should emit (hosts, services, facts, accounts,
+        credentials, attempts) and any fact keys you expect.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: The sample is synthetic or sanitised and contains no real engagement data.
+          required: true

@@ -1,0 +1,66 @@
+name: New coverage or weakness rule
+description: Propose a rule that flags something unchecked or risky
+title: "rule: <short name>"
+labels: [rule]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A rule is one YAML file plus one test, using the fixed predicate set — see
+        [CONTRIBUTING.md](../../CONTRIBUTING.md). Describe the check; if it needs a
+        predicate that does not exist yet, say so.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - coverage (something not yet checked)
+        - weakness (an observed risk)
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - host
+        - service
+        - engagement
+        - credential
+        - principal
+        - domain
+    validations:
+      required: true
+  - type: textarea
+    id: condition
+    attributes:
+      label: When should it fire?
+      description: >
+        The condition, in terms of facts, open ports, credentials, or attempts.
+        Name the predicates if you know them (e.g. host.has_open_port 445 and
+        host.lacks_fact smb.signing_required).
+    validations:
+      required: true
+  - type: input
+    id: advice
+    attributes:
+      label: Advice
+      description: What the next step is when the rule fires.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Suggested command (optional)
+      description: >
+        A command the pentester might run next. Use {host} and other placeholders;
+        never put a secret here — use <password>.
+    validations:
+      required: false
+  - type: textarea
+    id: predicate
+    attributes:
+      label: New predicate needed?
+      description: If the check needs a predicate that does not exist yet, describe it.
+    validations:
+      required: false
