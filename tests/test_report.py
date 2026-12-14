@@ -113,3 +113,10 @@ def test_md_text_neutralises_html_and_table_pipes() -> None:
     assert "&lt;script&gt;" in out
     assert "\\|evil\\|" in out
 
+def test_evidence_download_is_audited(client: TestClient) -> None:
+    sha = client.get("/api/engagements/lab/uploads").json()[0]["sha256"]
+    client.get(f"/api/engagements/lab/evidence/{sha}")
+    audit = client.get("/api/engagements/lab/audit").json()
+    downloads = [a for a in audit if a["action"] == "evidence.download"]
+    assert len(downloads) == 1
+    assert downloads[0]["detail"]["sha256"] == sha
