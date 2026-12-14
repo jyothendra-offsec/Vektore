@@ -43,14 +43,21 @@ def test_create_engagement_makes_dir_db_and_row(tmp_path: Path) -> None:
     assert kinds["corp.example"] == "domain"
 
 
+@pytest.mark.parametrize("scope", [[], [" ", ""]])
+def test_create_engagement_requires_scope(tmp_path: Path, scope: list[str]) -> None:
+    with pytest.raises(ValueError, match="scope"):
+        create_engagement(tmp_path, "acme", "ACME", scope)
+    assert not (tmp_path / "acme").exists()
+
+
 def test_create_engagement_twice_fails(tmp_path: Path) -> None:
-    create_engagement(tmp_path, "acme", "ACME", [])
+    create_engagement(tmp_path, "acme", "ACME", ["10.0.0.0/8"])
     with pytest.raises(FileExistsError):
-        create_engagement(tmp_path, "acme", "ACME again", [])
+        create_engagement(tmp_path, "acme", "ACME again", ["10.0.0.0/8"])
 
 
 def test_database_uses_wal_and_foreign_keys(tmp_path: Path) -> None:
-    create_engagement(tmp_path, "acme", "ACME", [])
+    create_engagement(tmp_path, "acme", "ACME", ["10.0.0.0/8"])
     engine = get_engine(tmp_path, "acme")
     with engine.connect() as conn:
         assert conn.execute(text("PRAGMA journal_mode")).scalar() == "wal"
@@ -58,7 +65,7 @@ def test_database_uses_wal_and_foreign_keys(tmp_path: Path) -> None:
 
 
 def test_migrations_create_all_tables(tmp_path: Path) -> None:
-    create_engagement(tmp_path, "acme", "ACME", [])
+    create_engagement(tmp_path, "acme", "ACME", ["10.0.0.0/8"])
     engine = get_engine(tmp_path, "acme")
     tables = set(inspect(engine).get_table_names())
     expected = {
@@ -80,7 +87,7 @@ def test_migrations_create_all_tables(tmp_path: Path) -> None:
 
 
 def test_get_engine_is_cached(tmp_path: Path) -> None:
-    create_engagement(tmp_path, "acme", "ACME", [])
+    create_engagement(tmp_path, "acme", "ACME", ["10.0.0.0/8"])
     assert get_engine(tmp_path, "acme") is get_engine(tmp_path, "acme")
 
 
@@ -90,7 +97,7 @@ def test_get_engine_missing_engagement(tmp_path: Path) -> None:
 
 
 def test_list_engagements(tmp_path: Path) -> None:
-    create_engagement(tmp_path, "beta", "Beta", [])
+    create_engagement(tmp_path, "beta", "Beta", ["10.0.0.0/8"])
     create_engagement(tmp_path, "alpha", "Alpha", ["192.0.2.0/24"])
     (tmp_path / "not-an-engagement").mkdir()
     (tmp_path / "stray.txt").write_text("x")
@@ -100,7 +107,7 @@ def test_list_engagements(tmp_path: Path) -> None:
 
 
 def test_concurrent_first_open_migrates_once(tmp_path: Path) -> None:
-    create_engagement(tmp_path, "acme", "ACME", [])
+    create_engagement(tmp_path, "acme", "ACME", ["10.0.0.0/8"])
     registry.reset_engine_cache()
     errors: list[BaseException] = []
 

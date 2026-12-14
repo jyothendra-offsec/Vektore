@@ -24,7 +24,7 @@ from pentest_state.storage.registry import create_engagement, get_engine, reset_
 @pytest.fixture
 def session(tmp_path: Path) -> Session:
     reset_engine_cache()
-    create_engagement(tmp_path, "acme", "ACME", [])
+    create_engagement(tmp_path, "acme", "ACME", ["10.0.0.0/8"])
     return Session(get_engine(tmp_path, "acme"))
 
 

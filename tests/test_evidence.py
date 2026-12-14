@@ -12,7 +12,7 @@ from pentest_state.storage.registry import create_engagement, get_engine, reset_
 @pytest.fixture
 def store(tmp_path: Path) -> EvidenceStore:
     reset_engine_cache()
-    create_engagement(tmp_path, "acme", "ACME", [])
+    create_engagement(tmp_path, "acme", "ACME", ["10.0.0.0/8"])
     return EvidenceStore(tmp_path / "acme")
 
 

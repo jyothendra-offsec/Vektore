@@ -31,15 +31,24 @@ def test_create_and_list_engagements(client: TestClient) -> None:
 
 
 def test_duplicate_slug_conflicts(client: TestClient) -> None:
-    body = {"slug": "acme", "name": "ACME", "scope": []}
+    body = {"slug": "acme", "name": "ACME", "scope": ["10.0.0.0/8"]}
     assert client.post("/api/engagements", json=body).status_code == 201
     assert client.post("/api/engagements", json=body).status_code == 409
 
 
 @pytest.mark.parametrize("slug", ["Acme", "a/b", "../x", "", "x" * 65])
 def test_bad_slug_rejected(client: TestClient, slug: str) -> None:
-    response = client.post("/api/engagements", json={"slug": slug, "name": "n", "scope": []})
+    response = client.post(
+        "/api/engagements", json={"slug": slug, "name": "n", "scope": ["10.0.0.0/8"]}
+    )
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("scope", [[], [""], ["  "]])
+def test_empty_scope_rejected(client: TestClient, scope: list[str]) -> None:
+    response = client.post("/api/engagements", json={"slug": "acme", "name": "n", "scope": scope})
+    assert response.status_code == 422
+    assert client.get("/api/engagements").json() == []
 
 
 def test_unknown_engagement_404(client: TestClient) -> None:
