@@ -35,7 +35,7 @@ def test_findings_json(client: TestClient) -> None:
     assert response.status_code == 200
     findings = response.json()
     by_rule = {f["rule_id"] for f in findings}
-    # dionaea has 445 open and smb.signing=false, so the weakness fires and the "unchecked" rule does not.
+    # dionaea has 445 open and smb.signing_required=false, so the weakness fires, not the unchecked rule.
     assert "smb-signing-disabled" in by_rule
     assert "smb-signing-unchecked" not in by_rule
     # no BloodHound evidence, but there is no DC (no 88+389), so that rule should not fire.

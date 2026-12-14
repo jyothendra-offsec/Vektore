@@ -57,8 +57,8 @@ def test_upload_dionaea_in_scope(client: TestClient, data_dir: Path) -> None:
         ]
         assert session.query(Service).filter_by(state="open").count() == 16
         current = current_facts(session, EntityType.HOST, host.id)
-        assert current["smb.signing"].value is False
-        assert current["smb.signing"].evidence.sha256 == body["evidence"]["sha256"]
+        assert current["smb.signing_required"].value is False
+        assert current["smb.signing_required"].evidence.sha256 == body["evidence"]["sha256"]
         assert all(f.observed_at.year == 2020 for f in session.scalars(select(Fact)))
 
 

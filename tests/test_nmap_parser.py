@@ -78,9 +78,9 @@ def test_dionaea_services() -> None:
 def test_dionaea_derived_facts() -> None:
     records = parse(DIONAEA)
     host = HostRef(ip="172.28.1.3")
-    assert fact(records, "smb.signing", host).value is False
+    assert fact(records, "smb.signing_required", host).value is False
     assert fact(records, "smb.signing_mode", host).value == "disabled"
-    assert fact(records, "smb.signing", host).locator == (
+    assert fact(records, "smb.signing_required", host).locator == (
         "/nmaprun/host[1]/hostscript/script[@id='smb-security-mode']"
     )
     assert fact(records, "smb.os", host).value == "Windows 5.1"
