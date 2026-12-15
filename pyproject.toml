@@ -16,6 +16,7 @@ dependencies = [
     "python-multipart>=0.0.9",
     "pyyaml>=6.0",
     "defusedxml>=0.7",
+    "weasyprint>=70.0",
 ]
 
 [dependency-groups]
