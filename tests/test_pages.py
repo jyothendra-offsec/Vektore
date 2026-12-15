@@ -54,6 +54,16 @@ def test_engagement_home_links_to_sections(client: TestClient) -> None:
         assert href in body
 
 
+def test_engagement_dashboard_shows_stats_and_activity(client: TestClient) -> None:
+    body = client.get("/engagements/lab").text
+    assert 'class="cards"' in body
+    assert "Hosts" in body and "Credentials" in body
+    assert "Coverage" in body  # coverage progress section
+    assert "Recent activity" in body
+    assert "Uploaded f.txt" in body  # upload shows in the activity feed
+    assert 'id="mini"' in body and "/static/dashboard.js" in body  # mini graph preview
+
+
 def test_attempts_page_lists_and_has_form(client: TestClient) -> None:
     response = client.get("/engagements/lab/attempts")
     assert response.status_code == 200
