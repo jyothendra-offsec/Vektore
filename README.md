@@ -75,10 +75,10 @@ Without Docker:
 
 ```
 uv sync
-uv run uvicorn pentest_state.app:app
+uv run uvicorn vektore.app:app
 ```
 
-Data is stored under `./data` (or `PENTEST_STATE_DATA`), one directory per
+Data is stored under `./data` (or `VEKTORE_DATA`), one directory per
 engagement. Nothing leaves your machine.
 
 ## Try it with sample data
@@ -87,7 +87,7 @@ Build a `demo` engagement from the bundled nmap fixtures, then open its dashboar
 
 ```
 uv run python scripts/demo.py
-uv run uvicorn pentest_state.app:app
+uv run uvicorn vektore.app:app
 # http://127.0.0.1:8000/engagements/demo
 ```
 

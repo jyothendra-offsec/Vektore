@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Engagements — Vektore{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Engagements</h1>
+    <p class="text-sm text-slate-400">Full-network attack path engine for authorized tests.</p>
+  </div>
+  <a href="/engagements/new" class="btn-primary">+ New engagement</a>
+</div>
+
+{% if engagements %}
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for e in engagements %}
+  <a href="/engagements/{{ e.slug }}"
+     class="card card-pad block transition-colors hover:border-cyan-600">
+    <div class="flex items-center justify-between">
+      <h2 class="truncate text-lg font-semibold text-white">{{ e.name }}</h2>
+      <span class="text-xs text-slate-500">{{ e.last_activity or "—" }}</span>
+    </div>
+    <div class="mt-2 flex flex-wrap gap-1">
+      {% for s in e.scope %}<span class="code">{{ s.value }}</span>{% endfor %}
+    </div>
+    <div class="mt-3 flex gap-4 text-sm text-slate-400">
+      <span><span class="font-semibold text-slate-200">{{ e.hosts }}</span> hosts</span>
+      <span><span class="font-semibold text-slate-200">{{ e.credentials }}</span> creds</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card card-pad text-center text-slate-400">
+  <p class="mb-3">No engagements yet.</p>
+  <a href="/engagements/new" class="btn-primary">Create your first engagement</a>
+</div>
+{% endif %}
+{% endblock %}

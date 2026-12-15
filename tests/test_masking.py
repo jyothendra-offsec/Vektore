@@ -1,6 +1,6 @@
 import pytest
 
-from pentest_state.services.masking import MASK, mask_secret
+from vektore.services.masking import MASK, mask_secret
 
 
 @pytest.mark.parametrize(

@@ -7,13 +7,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.parsers.base import HostName, HostRecord
-from pentest_state.services.ingest import ingest_records
-from pentest_state.services.scope import ScopeMatcher
-from pentest_state.storage.evidence import EvidenceStore
-from pentest_state.storage.registry import (
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.parsers.base import HostName, HostRecord
+from vektore.services.ingest import ingest_records
+from vektore.services.scope import ScopeMatcher
+from vektore.storage.evidence import EvidenceStore
+from vektore.storage.registry import (
     ScopeItem,
     create_engagement,
     get_engine,
@@ -75,6 +75,6 @@ def test_csp_and_nosniff_headers_present(client: TestClient) -> None:
 
 
 def test_static_css_is_served_same_origin(client: TestClient) -> None:
-    response = client.get("/static/app.css")
+    response = client.get("/static/vendor/tailwind.css")
     assert response.status_code == 200
     assert "text/css" in response.headers["content-type"]

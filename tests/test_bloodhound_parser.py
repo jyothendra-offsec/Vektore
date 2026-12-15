@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from pentest_state.parsers.bloodhound import BloodHoundParser
+from vektore.parsers.bloodhound import BloodHoundParser
 
 FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "bloodhound-ce"
 AD = FIXTURES / "ad_sampledata.zip"

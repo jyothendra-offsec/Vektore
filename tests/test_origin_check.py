@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from pentest_state.app import create_app
+from vektore.app import create_app
 
 
 def make_client() -> TestClient:

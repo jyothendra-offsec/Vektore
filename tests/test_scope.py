@@ -1,7 +1,7 @@
 import pytest
 
-from pentest_state.services.scope import ScopeMatcher
-from pentest_state.storage.registry import ScopeItem
+from vektore.services.scope import ScopeMatcher
+from vektore.storage.registry import ScopeItem
 
 SCOPE = [
     ScopeItem("cidr", "10.10.0.0/16"),

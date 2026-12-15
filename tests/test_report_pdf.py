@@ -8,11 +8,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.rules.matcher import Finding
-from pentest_state.services import report as report_mod
-from pentest_state.services.report import (
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.rules.matcher import Finding
+from vektore.services import report as report_mod
+from vektore.services.report import (
     PdfUnavailable,
     ReportCve,
     ReportSummary,
@@ -20,9 +20,9 @@ from pentest_state.services.report import (
     build_report_html,
     render_pdf,
 )
-from pentest_state.storage.evidence import EvidenceStore
-from pentest_state.storage.models import Credential, Domain, Host, SecretType, Service
-from pentest_state.storage.registry import (
+from vektore.storage.evidence import EvidenceStore
+from vektore.storage.models import Credential, Domain, Host, SecretType, Service
+from vektore.storage.registry import (
     EngagementInfo,
     ScopeItem,
     create_engagement,
@@ -149,7 +149,7 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
 
 
 def test_report_pdf_endpoint_success(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("pentest_state.web.api.render_pdf", lambda _html: b"%PDF-1.7\nfake")
+    monkeypatch.setattr("vektore.web.api.render_pdf", lambda _html: b"%PDF-1.7\nfake")
     resp = client.get("/api/engagements/lab/report.pdf")
     assert resp.status_code == 200
     assert resp.headers["content-type"] == "application/pdf"
@@ -163,7 +163,7 @@ def test_report_pdf_endpoint_unavailable(
     def _raise(_html: str) -> bytes:
         raise PdfUnavailable("PDF export needs WeasyPrint and its native libraries.")
 
-    monkeypatch.setattr("pentest_state.web.api.render_pdf", _raise)
+    monkeypatch.setattr("vektore.web.api.render_pdf", _raise)
     resp = client.get("/api/engagements/lab/report.pdf")
     assert resp.status_code == 501
     assert "WeasyPrint" in resp.text

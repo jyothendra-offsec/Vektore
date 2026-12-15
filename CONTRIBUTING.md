@@ -20,7 +20,7 @@ Load real tool output for the demo engagement and look around first:
 
 ```
 uv run python scripts/demo.py
-uv run uvicorn pentest_state.app:app
+uv run uvicorn vektore.app:app
 # http://127.0.0.1:8000/engagements/demo/missing
 ```
 
@@ -28,7 +28,7 @@ uv run uvicorn pentest_state.app:app
 
 - **The app never phones home.** No telemetry, no analytics, no background network
   calls, and nothing about an engagement ever leaves the machine. The one deliberate
-  exception is the operator-initiated CVE data update (`python -m pentest_state.cve
+  exception is the operator-initiated CVE data update (`python -m vektore.cve
   update`, or the button on the `/cve-data` page): it downloads public vulnerability
   feeds over HTTPS and sends no engagement data anywhere. All CVE matching runs
   offline against the local snapshot. A contribution that adds any other network
@@ -51,14 +51,14 @@ provenance. You only describe what the file says.
 
 ### 1. Write the parser — one file
 
-Create `src/pentest_state/parsers/<tool>.py`. A parser is any object matching the
+Create `src/vektore/parsers/<tool>.py`. A parser is any object matching the
 `Parser` protocol in `parsers/base.py`:
 
 ```python
 from collections.abc import Iterator
 from pathlib import Path
 
-from pentest_state.parsers.base import FactRecord, HostRecord, HostRef, Record
+from vektore.parsers.base import FactRecord, HostRecord, HostRef, Record
 
 
 class MyToolParser:
@@ -96,10 +96,10 @@ Rules that matter:
 
 ### 2. Register it — one line
 
-Add it to `BUILTIN` in `src/pentest_state/parsers/__init__.py`:
+Add it to `BUILTIN` in `src/vektore/parsers/__init__.py`:
 
 ```python
-from pentest_state.parsers.mytool import MyToolParser
+from vektore.parsers.mytool import MyToolParser
 
 BUILTIN: list[Parser] = [NmapXmlParser(), MyToolParser()]
 ```
@@ -116,7 +116,7 @@ records:
 ```python
 from pathlib import Path
 
-from pentest_state.parsers.mytool import MyToolParser
+from vektore.parsers.mytool import MyToolParser
 
 
 def test_parses_a_host_and_a_fact(tmp_path: Path) -> None:
@@ -135,7 +135,7 @@ and ruff format. That is the whole path.
 
 ## Add a coverage or weakness rule
 
-A rule is one YAML file in `src/pentest_state/rules/builtin/` plus one test. No
+A rule is one YAML file in `src/vektore/rules/builtin/` plus one test. No
 code runs from YAML — a rule may only use the fixed predicate set in
 `rules/predicates.py`.
 

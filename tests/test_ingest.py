@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pentest_state.parsers.base import (
+from vektore.parsers.base import (
     AccountRecord,
     AttemptRecord,
     CredentialRecord,
@@ -16,10 +16,10 @@ from pentest_state.parsers.base import (
     ServiceRecord,
     ServiceRef,
 )
-from pentest_state.services.ingest import ingest_records
-from pentest_state.services.scope import ScopeMatcher
-from pentest_state.storage.evidence import EvidenceStore
-from pentest_state.storage.models import (
+from vektore.services.ingest import ingest_records
+from vektore.services.scope import ScopeMatcher
+from vektore.storage.evidence import EvidenceStore
+from vektore.storage.models import (
     Account,
     Attempt,
     Credential,
@@ -29,7 +29,7 @@ from pentest_state.storage.models import (
     Quarantine,
     Service,
 )
-from pentest_state.storage.registry import (
+from vektore.storage.registry import (
     ScopeItem,
     create_engagement,
     get_engine,

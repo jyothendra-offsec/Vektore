@@ -11,10 +11,10 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pentest_state.cve import build, sources
-from pentest_state.cve.candidates import confirm_candidate, refresh_candidates
-from pentest_state.storage.evidence import EvidenceStore
-from pentest_state.storage.models import (
+from vektore.cve import build, sources
+from vektore.cve.candidates import confirm_candidate, refresh_candidates
+from vektore.storage.evidence import EvidenceStore
+from vektore.storage.models import (
     CveCandidate,
     CveConfidence,
     EntityType,
@@ -22,7 +22,7 @@ from pentest_state.storage.models import (
     Host,
     Service,
 )
-from pentest_state.storage.registry import create_engagement, get_engine, reset_engine_cache
+from vektore.storage.registry import create_engagement, get_engine, reset_engine_cache
 
 FIX = Path(__file__).parent / "fixtures" / "cve"
 

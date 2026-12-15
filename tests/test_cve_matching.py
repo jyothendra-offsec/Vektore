@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 from sqlalchemy.orm import Session
 
-from pentest_state.cve import build, sources
-from pentest_state.cve.db import CveCpe, CveEntry, open_cve_db
-from pentest_state.cve.matching import (
+from vektore.cve import build, sources
+from vektore.cve.db import CveCpe, CveEntry, open_cve_db
+from vektore.cve.matching import (
     Candidate,
     CveSignals,
     candidates_for_cpe,

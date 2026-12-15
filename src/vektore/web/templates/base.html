@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vektore{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/tailwind.css">
+  <!-- app.js registers Alpine.data components on alpine:init; it must run before
+       the Alpine CSP build, which auto-starts as soon as it executes under defer. -->
+  <script defer src="/static/app.js"></script>
+  <script defer src="/static/vendor/alpine-csp.min.js"></script>
+</head>
+<body x-data="shell" class="h-full bg-slate-900 text-slate-200">
+  <div class="flex h-full">
+    <!-- Sidebar -->
+    <aside x-show="open"
+           class="w-60 shrink-0 border-r border-slate-800 bg-slate-950/60 p-3 flex flex-col gap-1">
+      <a href="/" class="mb-4 flex items-center gap-2 px-2">
+        <svg viewBox="0 0 32 32" class="h-7 w-7" fill="none" aria-hidden="true">
+          <path d="M4 6 L16 26 L28 6" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"
+                stroke-linejoin="round"/>
+          <circle cx="4" cy="6" r="2.4" fill="#22d3ee"/>
+          <circle cx="28" cy="6" r="2.4" fill="#22d3ee"/>
+          <circle cx="16" cy="26" r="2.4" fill="#5eead4"/>
+        </svg>
+        <span class="text-lg font-bold tracking-tight text-white">Vektore</span>
+      </a>
+
+      <a href="/" class="nav-link">Engagements</a>
+      <a href="/cve-data" class="nav-link">CVE data</a>
+
+      {% if engagement %}
+      <div class="mt-4 px-3 text-xs uppercase tracking-wide text-slate-500">{{ engagement.name }}</div>
+      <a href="/engagements/{{ engagement.slug }}" class="nav-link">Dashboard</a>
+      <a href="/engagements/{{ engagement.slug }}/graph" class="nav-link">Attack graph</a>
+      <a href="/engagements/{{ engagement.slug }}/missing" class="nav-link">Coverage</a>
+      <a href="/engagements/{{ engagement.slug }}/cve" class="nav-link">CVE candidates</a>
+      <a href="/engagements/{{ engagement.slug }}/chains" class="nav-link">Credential chains</a>
+      <a href="/engagements/{{ engagement.slug }}/attempts" class="nav-link">Attempts</a>
+      <a href="/engagements/{{ engagement.slug }}/timeline" class="nav-link">Timeline</a>
+      <a href="/engagements/{{ engagement.slug }}/quarantine" class="nav-link">Quarantine</a>
+      <a href="/engagements/{{ engagement.slug }}/upload" class="nav-link">Upload</a>
+      {% endif %}
+    </aside>
+
+    <!-- Main column -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="flex items-center gap-3 border-b border-slate-800 px-4 py-3">
+        <button type="button" @click="toggle"
+                class="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor"
+               stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+        </button>
+        <nav class="text-sm text-slate-400">
+          <a href="/" class="hover:text-slate-200">Home</a>
+          {% if engagement %}
+          <span class="px-1 text-slate-600">/</span>
+          <a href="/engagements/{{ engagement.slug }}" class="hover:text-slate-200">{{ engagement.name }}</a>
+          {% endif %}
+          {% block breadcrumb %}{% endblock %}
+        </nav>
+      </header>
+
+      <main class="min-w-0 flex-1 overflow-auto p-6">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

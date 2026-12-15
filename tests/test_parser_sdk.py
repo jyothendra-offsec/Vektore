@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from pentest_state.parsers import detect_parser, find_parser, register_parser
-from pentest_state.parsers.base import (
+from vektore.parsers import detect_parser, find_parser, register_parser
+from vektore.parsers.base import (
     FactRecord,
     HostName,
     HostRecord,

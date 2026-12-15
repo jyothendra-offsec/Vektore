@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Vektore design-system component classes (dark theme). Utilities still work in templates. */
+@layer components {
+  .card {
+    @apply rounded-lg border border-slate-700 bg-slate-800;
+  }
+  .card-pad {
+    @apply p-4;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium
+           transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50;
+  }
+  .btn-primary {
+    @apply btn bg-cyan-600 text-white hover:bg-cyan-500;
+  }
+  .btn-ghost {
+    @apply btn border border-slate-700 text-slate-200 hover:bg-slate-700;
+  }
+  .input {
+    @apply w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm
+           text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-300;
+  }
+  .badge {
+    @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold;
+  }
+  .badge-high {
+    @apply badge bg-red-500/20 text-red-300;
+  }
+  .badge-medium {
+    @apply badge bg-amber-500/20 text-amber-300;
+  }
+  .badge-low {
+    @apply badge bg-sky-500/20 text-sky-300;
+  }
+  .badge-info {
+    @apply badge bg-slate-500/20 text-slate-300;
+  }
+  .badge-ok {
+    @apply badge bg-emerald-500/20 text-emerald-300;
+  }
+  .nav-link {
+    @apply flex items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-300
+           hover:bg-slate-800 hover:text-white;
+  }
+  .nav-link-active {
+    @apply nav-link bg-slate-800 text-white;
+  }
+  .stat {
+    @apply card card-pad flex flex-col gap-1;
+  }
+  .stat-n {
+    @apply text-3xl font-bold text-white;
+  }
+  .stat-l {
+    @apply text-xs uppercase tracking-wide text-slate-400;
+  }
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+  .table th {
+    @apply border-b border-slate-700 px-3 py-2 text-left font-semibold text-slate-300;
+  }
+  .table td {
+    @apply border-b border-slate-800 px-3 py-2 align-top text-slate-200;
+  }
+  .code {
+    @apply rounded bg-slate-900 px-1.5 py-0.5 font-mono text-xs text-cyan-300;
+  }
+}

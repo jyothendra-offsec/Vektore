@@ -26,7 +26,7 @@ one persistent model of an engagement. It never runs tools itself.
 | Admit from quarantine | Admitting adds a scope entry, then replays every pending quarantine record against the wider scope: records now in scope are ingested, the rest are re-quarantined | One action both widens scope and brings in what was held back. |
 | Principals | The lockout rule runs over principals: login identities (username, domain) taken from the attempt ledger, so it works from NetExec output alone without a BloodHound import | Failed logins never create directory accounts. |
 | Network exposure | Binds `127.0.0.1` by default. Compose publishes `127.0.0.1:8000` only. Trusted-host allowlist and an Origin check on mutating requests | Single-user local tool without authentication. |
-| CVE snapshot | Public feeds (CISA KEV, FIRST EPSS, NVD CVE API 2.0, Exploit-DB) are downloaded into one rebuildable SQLite file at `data/cve-data/cve.db` by `python -m pentest_state.cve update`. It is global, not per-engagement, and kept out of Alembic — the update wipes and repopulates it in one transaction | Matching stays fully offline; the snapshot is a cache, so it is rebuilt rather than migrated. Fetching is the only outbound network call and it is operator-initiated, over HTTPS, and sends no engagement data. |
+| CVE snapshot | Public feeds (CISA KEV, FIRST EPSS, NVD CVE API 2.0, Exploit-DB) are downloaded into one rebuildable SQLite file at `data/cve-data/cve.db` by `python -m vektore.cve update`. It is global, not per-engagement, and kept out of Alembic — the update wipes and repopulates it in one transaction | Matching stays fully offline; the snapshot is a cache, so it is rebuilt rather than migrated. Fetching is the only outbound network call and it is operator-initiated, over HTTPS, and sends no engagement data. |
 | CVE/CPE source | NVD (NVD_CVE 2.0 schema), not the MITRE CVE List V5 | V5 carries only freeform version strings; NVD's `cpeMatch` entries give the CPE 2.3 URIs and `versionStart*`/`versionEnd*` bounds that version-range matching needs. |
 | CVE matching | Matches a service/OS CPE (vendor + product + version) against the snapshot's vulnerable CPEs. Never a regex against a raw banner | A CPE's fields are stable; substring-matching a banner would misfire on backports and spoofed strings. |
 | Confidence tiers | `low` = a version match alone; `medium` = corroborated by KEV, EPSS > 0.5, or a public exploit; `confirmed` = the operator uploaded verification output. Only confirmed candidates reach the report | Keeps unverified leads off the report while surfacing them on the live page with their tier. |
@@ -36,9 +36,9 @@ one persistent model of an engagement. It never runs tools itself.
 ## Layout
 
 ```
-src/pentest_state/
+src/vektore/
   app.py        FastAPI factory
-  config.py     settings from PENTEST_STATE_* environment variables
+  config.py     settings from VEKTORE_* environment variables
   security.py   Origin check middleware
   storage/      models, per-engagement engine registry, evidence store
   storage/migrations/  Alembic migrations, applied per engagement file on first open

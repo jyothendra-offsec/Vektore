@@ -8,11 +8,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.storage.models import EntityType, Fact, Host, Quarantine, Service
-from pentest_state.storage.queries import current_facts
-from pentest_state.storage.registry import get_engine, reset_engine_cache
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.storage.models import EntityType, Fact, Host, Quarantine, Service
+from vektore.storage.queries import current_facts
+from vektore.storage.registry import get_engine, reset_engine_cache
 
 FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "python-libnmap"
 DIONAEA = FIXTURES / "dionaea_scan.xml"

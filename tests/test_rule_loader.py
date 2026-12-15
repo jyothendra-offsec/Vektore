@@ -2,7 +2,7 @@
 
 import pytest
 
-from pentest_state.rules.loader import RuleError, load_builtin_rules, load_rules_from_text
+from vektore.rules.loader import RuleError, load_builtin_rules, load_rules_from_text
 
 
 def test_builtin_rules_load_and_are_well_formed() -> None:

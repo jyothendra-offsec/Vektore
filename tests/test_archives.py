@@ -5,7 +5,7 @@ import zipfile
 
 import pytest
 
-from pentest_state.services.archives import ArchiveLimitError, ZipLimits, read_zip_members
+from vektore.services.archives import ArchiveLimitError, ZipLimits, read_zip_members
 
 
 def make_zip(members: dict[str, bytes]) -> bytes:

@@ -8,11 +8,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.services.timeline import build_timeline
-from pentest_state.storage.evidence import EvidenceStore
-from pentest_state.storage.models import (
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.services.timeline import build_timeline
+from vektore.storage.evidence import EvidenceStore
+from vektore.storage.models import (
     Credential,
     CveCandidate,
     CveConfidence,
@@ -22,7 +22,7 @@ from pentest_state.storage.models import (
     SecretType,
     Service,
 )
-from pentest_state.storage.registry import create_engagement, get_engine, reset_engine_cache
+from vektore.storage.registry import create_engagement, get_engine, reset_engine_cache
 
 
 def _seed(data_dir: Path) -> None:

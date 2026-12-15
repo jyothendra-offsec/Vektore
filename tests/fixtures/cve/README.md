@@ -1,7 +1,7 @@
 # CVE data fixtures
 
 Trimmed **real excerpts** from the public vulnerability-data feeds that the CVE
-candidate engine (`pentest_state.cve`) ingests. They were cut down from genuine
+candidate engine (`vektore.cve`) ingests. They were cut down from genuine
 downloads so the parsers are tested against the real on-the-wire shapes, not an
 invented schema. CI never downloads anything — these files stand in for the
 feeds, and the update command's network layer is mocked in tests.
@@ -25,5 +25,5 @@ provides the CPE 2.3 criteria and `versionStart*`/`versionEnd*` bounds the
 engine needs.
 
 These excerpts are for automated tests only. Refresh them by re-running the
-feeds through `pentest_state.cve` against a live download; never hand-edit the
+feeds through `vektore.cve` against a live download; never hand-edit the
 shapes to match the parser.

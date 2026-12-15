@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.storage.registry import reset_engine_cache
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.storage.registry import reset_engine_cache
 
 FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "python-libnmap"
 DIONAEA = FIXTURES / "dionaea_scan.xml"
@@ -72,4 +72,4 @@ def test_index_lists_engagements(client: TestClient) -> None:
     response = client.get("/")
     assert response.status_code == 200
     assert "Lab" in response.text
-    assert "/engagements/lab/missing" in response.text
+    assert "/engagements/lab" in response.text

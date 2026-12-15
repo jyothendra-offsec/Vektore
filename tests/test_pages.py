@@ -6,11 +6,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.parsers import register_parser
-from pentest_state.parsers.base import HostRecord, HostRef, Record, ServiceRecord
-from pentest_state.storage.registry import reset_engine_cache
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.parsers import register_parser
+from vektore.parsers.base import HostRecord, HostRef, Record, ServiceRecord
+from vektore.storage.registry import reset_engine_cache
 
 
 class TwoHostParser:
@@ -109,3 +109,53 @@ def test_admit_via_form_redirects_and_widens_scope(client: TestClient) -> None:
     )
     assert response.status_code == 303
     assert client.get("/api/engagements/lab/quarantine").json() == []
+
+
+def test_new_engagement_page_renders_form(client: TestClient) -> None:
+    response = client.get("/engagements/new")
+    assert response.status_code == 200
+    body = response.text
+    assert '<form method="post" action="/engagements/new"' in body
+    assert 'name="scope"' in body
+
+
+def test_create_engagement_via_form_redirects_to_upload(client: TestClient) -> None:
+    response = client.post(
+        "/engagements/new",
+        data={"name": "ACME Internal", "scope": "192.0.2.0/24\nacme.example"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/engagements/acme-internal/upload"
+    created = {e["slug"] for e in client.get("/api/engagements").json()}
+    assert "acme-internal" in created
+    scope = {s["value"] for s in client.get("/api/engagements/acme-internal").json()["scope"]}
+    assert "acme.example" in scope
+
+
+def test_create_engagement_rejects_empty_scope(client: TestClient) -> None:
+    response = client.post(
+        "/engagements/new",
+        data={"name": "No Scope", "scope": "   "},
+        follow_redirects=False,
+    )
+    assert response.status_code == 400
+    assert "scope" in response.text.lower()
+
+
+def test_create_engagement_rejects_unslugifiable_name(client: TestClient) -> None:
+    response = client.post(
+        "/engagements/new",
+        data={"name": "!!!", "scope": "192.0.2.0/24"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 400
+
+
+def test_upload_page_renders_dropzone(client: TestClient) -> None:
+    response = client.get("/engagements/lab/upload")
+    assert response.status_code == 200
+    body = response.text
+    assert 'x-data="uploader"' in body
+    assert 'data-slug="lab"' in body
+    assert "/static/app.js" in body

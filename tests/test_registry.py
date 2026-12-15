@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from sqlalchemy import inspect, text
 
-from pentest_state.storage import registry
-from pentest_state.storage.registry import (
+from vektore.storage import registry
+from vektore.storage.registry import (
     InvalidSlugError,
     create_engagement,
     engagement_dir,

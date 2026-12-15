@@ -8,13 +8,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.parsers import register_parser
-from pentest_state.parsers.base import FactRecord, HostRecord, HostRef, Record, ServiceRecord
-from pentest_state.services.scope import ScopeMatcher
-from pentest_state.storage.models import AuditLog, Host, Quarantine, Service
-from pentest_state.storage.registry import get_engine, load_engagement, reset_engine_cache
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.parsers import register_parser
+from vektore.parsers.base import FactRecord, HostRecord, HostRef, Record, ServiceRecord
+from vektore.services.scope import ScopeMatcher
+from vektore.storage.models import AuditLog, Host, Quarantine, Service
+from vektore.storage.registry import get_engine, load_engagement, reset_engine_cache
 
 
 class TwoHostParser:

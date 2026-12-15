@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 from sqlalchemy.orm import Session
 
-from pentest_state.storage.evidence import EvidenceStore, InvalidDigestError
-from pentest_state.storage.models import Evidence
-from pentest_state.storage.registry import create_engagement, get_engine, reset_engine_cache
+from vektore.storage.evidence import EvidenceStore, InvalidDigestError
+from vektore.storage.models import Evidence
+from vektore.storage.registry import create_engagement, get_engine, reset_engine_cache
 
 
 @pytest.fixture

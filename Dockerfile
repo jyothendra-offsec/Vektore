@@ -11,8 +11,8 @@ RUN apt-get update \
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
-    PENTEST_STATE_DATA=/data \
-    PENTEST_STATE_HOST=0.0.0.0
+    VEKTORE_DATA=/data \
+    VEKTORE_HOST=0.0.0.0
 
 WORKDIR /app
 
@@ -28,4 +28,4 @@ USER app
 VOLUME ["/data"]
 EXPOSE 8000
 
-CMD ["/opt/venv/bin/python", "-m", "pentest_state"]
+CMD ["/opt/venv/bin/python", "-m", "vektore"]

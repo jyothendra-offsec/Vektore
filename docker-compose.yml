@@ -4,10 +4,10 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      PENTEST_STATE_DATA: /data
-      PENTEST_STATE_ALLOWED_HOSTS: localhost,127.0.0.1
+      VEKTORE_DATA: /data
+      VEKTORE_ALLOWED_HOSTS: localhost,127.0.0.1
     volumes:
-      - pentest_state_data:/data
+      - vektore_data:/data
       # To keep engagement data in a host folder instead, replace the line
       # above with the one below. SQLite WAL on a Windows bind mount is
       # untested; prefer the named volume there.
@@ -15,4 +15,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  pentest_state_data:
+  vektore_data:

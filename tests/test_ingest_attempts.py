@@ -7,12 +7,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pentest_state.parsers.base import AttemptRecord, CredentialRef, HostRecord, HostRef
-from pentest_state.services.ingest import ingest_records
-from pentest_state.services.scope import ScopeMatcher
-from pentest_state.storage.evidence import EvidenceStore
-from pentest_state.storage.models import Attempt, Credential, CredentialValidation
-from pentest_state.storage.registry import (
+from vektore.parsers.base import AttemptRecord, CredentialRef, HostRecord, HostRef
+from vektore.services.ingest import ingest_records
+from vektore.services.scope import ScopeMatcher
+from vektore.storage.evidence import EvidenceStore
+from vektore.storage.models import Attempt, Credential, CredentialValidation
+from vektore.storage.registry import (
     ScopeItem,
     create_engagement,
     get_engine,

@@ -12,7 +12,7 @@ files you give it.
 
 ## What the data holds
 
-Each engagement is one directory under `./data` (or `PENTEST_STATE_DATA`):
+Each engagement is one directory under `./data` (or `VEKTORE_DATA`):
 
 - a SQLite database with the parsed model of the engagement, and
 - an `evidence/` directory holding the raw files you uploaded, named by their

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}CVE candidates — {{ engagement.name }}{% endblock %}
+{% block content %}
+<p><a href="/engagements/{{ engagement.slug }}">&larr; {{ engagement.name }}</a></p>
+<h1>CVE candidates</h1>
+<p class="muted">Service and OS CPEs matched against the local vulnerability snapshot. Low and
+medium are leads to verify; only confirmed candidates reach the report.</p>
+
+{% if not cve_available %}
+<p class="empty">CVE matching unavailable — run <code>python -m vektore.cve update</code>
+or use the <a href="/cve-data">CVE data</a> page to download vulnerability data.</p>
+{% endif %}
+
+<p>
+  Filter:
+  <a href="/engagements/{{ engagement.slug }}/cve">all</a> ·
+  <a href="/engagements/{{ engagement.slug }}/cve?tier=confirmed">confirmed ({{ counts.confirmed }})</a> ·
+  <a href="/engagements/{{ engagement.slug }}/cve?tier=medium">medium ({{ counts.medium }})</a> ·
+  <a href="/engagements/{{ engagement.slug }}/cve?tier=low">low ({{ counts.low }})</a>
+</p>
+
+{% if candidates %}
+<table>
+  <thead><tr>
+    <th>CVE</th><th>Tier</th><th>CVSS</th><th>EPSS</th><th>KEV</th><th>Exploit</th>
+    <th>Service / host</th><th>Confirm</th>
+  </tr></thead>
+  <tbody>
+  {% for c in candidates %}
+    <tr>
+      <td><a href="{{ c.nvd_url }}" rel="noreferrer">{{ c.cve_id }}</a>
+        {% if c.description %}<div class="muted">{{ c.description[:200] }}</div>{% endif %}
+        {% if c.matched_cpe %}<div class="muted"><code>{{ c.matched_cpe }}</code></div>{% endif %}
+      </td>
+      <td><span class="sev sev-{{ c.severity|lower if c.severity else 'info' }}">{{ c.confidence }}</span></td>
+      <td>{{ "%.1f"|format(c.cvss_score) if c.cvss_score is not none else "—" }}</td>
+      <td>{{ "%.3f"|format(c.epss_score) if c.epss_score is not none else "—" }}</td>
+      <td>{{ "yes" if c.kev else "—" }}</td>
+      <td>{{ "yes" if c.exploit else "—" }}</td>
+      <td>{% if c.service %}<code>{{ c.service }}</code> {% endif %}
+        {% if c.host_ip %}<span class="muted">{{ c.host_ip }}</span>{% endif %}</td>
+      <td>
+        {% if c.confidence == "confirmed" %}
+          <span class="muted">confirmed</span>
+        {% else %}
+          <form method="post" enctype="multipart/form-data"
+                action="/engagements/{{ engagement.slug }}/cve/{{ c.id }}/confirm">
+            <input type="file" name="file" required>
+            <button type="submit">Confirm</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No candidates{% if tier %} at this tier{% endif %}. Import nmap output with CPEs,
+then refresh.</p>
+{% endif %}
+{% endblock %}

@@ -6,7 +6,7 @@ README) and awaiting validation against real captures.
 
 from pathlib import Path
 
-from pentest_state.parsers.netexec import NetExecParser
+from vektore.parsers.netexec import NetExecParser
 
 FIX = Path(__file__).parent / "fixtures" / "netexec"
 

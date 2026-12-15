@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.storage.registry import reset_engine_cache
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.storage.registry import reset_engine_cache
 
 
 @pytest.fixture

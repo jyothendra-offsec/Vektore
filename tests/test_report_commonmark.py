@@ -16,9 +16,9 @@ from types import SimpleNamespace
 import pytest
 from markdown_it import MarkdownIt
 
-from pentest_state.rules.matcher import EvidenceRef, Finding
-from pentest_state.services.report import build_markdown
-from pentest_state.storage.registry import EngagementInfo, ScopeItem
+from vektore.rules.matcher import EvidenceRef, Finding
+from vektore.services.report import build_markdown
+from vektore.storage.registry import EngagementInfo, ScopeItem
 
 MD = MarkdownIt("commonmark").enable("table")
 

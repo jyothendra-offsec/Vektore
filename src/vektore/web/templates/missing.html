@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Coverage — {{ engagement.name }}{% endblock %}
+{% block content %}
+<h1>{{ engagement.name }}: coverage</h1>
+<p class="muted">What the rules say is unchecked or risky, from the data imported so far.</p>
+
+{% if not cve_available %}
+<p class="empty">CVE matching unavailable — run <code>python -m vektore.cve update</code>
+or use the <a href="/cve-data">CVE data</a> page to download vulnerability data.</p>
+{% endif %}
+
+{% macro findings_table(items) %}
+<table>
+  <thead><tr><th>Severity</th><th>Target</th><th>Finding</th><th>Next step</th></tr></thead>
+  <tbody>
+  {% for f in items %}
+    <tr>
+      <td><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span></td>
+      <td><code>{{ f.entity_label }}</code><div class="muted">{{ f.entity_type }}</div></td>
+      <td><strong>{{ f.title }}</strong><div>{{ f.advice }}</div>
+        {% if f.tags %}<div class="muted">{{ f.tags | join(", ") }}</div>{% endif %}</td>
+      <td>{% if f.command %}<code>{{ f.command }}</code>{% else %}<span class="muted">—</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+<h2>Risks observed ({{ weaknesses | length }})</h2>
+{% if weaknesses %}{{ findings_table(weaknesses) }}{% else %}<p class="empty">No risks flagged.</p>{% endif %}
+
+<h2>Not yet checked ({{ coverage | length }})</h2>
+{% if coverage %}{{ findings_table(coverage) }}{% else %}<p class="empty">Nothing outstanding. Import more tool output to widen coverage.</p>{% endif %}
+{% endblock %}

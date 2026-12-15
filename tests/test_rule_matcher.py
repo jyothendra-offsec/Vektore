@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy.orm import Session
 
-from pentest_state.parsers.base import (
+from vektore.parsers.base import (
     AttemptRecord,
     CredentialRef,
     FactRecord,
@@ -15,12 +15,12 @@ from pentest_state.parsers.base import (
     HostRef,
     ServiceRecord,
 )
-from pentest_state.rules.loader import load_rules_from_text
-from pentest_state.rules.matcher import evaluate
-from pentest_state.services.ingest import ingest_records
-from pentest_state.services.scope import ScopeMatcher
-from pentest_state.storage.evidence import EvidenceStore
-from pentest_state.storage.registry import (
+from vektore.rules.loader import load_rules_from_text
+from vektore.rules.matcher import evaluate
+from vektore.services.ingest import ingest_records
+from vektore.services.scope import ScopeMatcher
+from vektore.storage.evidence import EvidenceStore
+from vektore.storage.registry import (
     ScopeItem,
     create_engagement,
     get_engine,
@@ -318,7 +318,7 @@ def test_command_values_are_shell_quoted(session: Session, tmp_path: Path) -> No
 
 
 def test_command_with_control_char_value_is_omitted(session: Session, tmp_path: Path) -> None:
-    from pentest_state.rules.matcher import _render_command
+    from vektore.rules.matcher import _render_command
 
     command, note = _render_command("nxc smb {host}", {"host": "a\nb"})
     assert command is None

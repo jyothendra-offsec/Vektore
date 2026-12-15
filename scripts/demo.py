@@ -3,7 +3,7 @@
 Run it, then start the server and open the coverage page:
 
     uv run python scripts/demo.py
-    uv run uvicorn pentest_state.app:app
+    uv run uvicorn vektore.app:app
     # http://127.0.0.1:8000/engagements/demo/missing
 
 The fixtures under tests/fixtures/third_party/python-libnmap/ are real, published
@@ -22,8 +22,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
+from vektore.app import create_app
+from vektore.config import Settings
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "third_party" / "python-libnmap"
@@ -57,7 +57,7 @@ def main() -> int:
 
     print(f"\nDemo engagement written to {engagement_dir}")
     print("Start the server and open the coverage page:")
-    print("  uv run uvicorn pentest_state.app:app")
+    print("  uv run uvicorn vektore.app:app")
     print(f"  http://127.0.0.1:8000/engagements/{SLUG}/missing")
     return 0
 

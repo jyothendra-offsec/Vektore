@@ -8,12 +8,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.cve import build, sources
-from pentest_state.storage.evidence import EvidenceStore
-from pentest_state.storage.models import EntityType, Fact, Host, Service
-from pentest_state.storage.registry import get_engine, reset_engine_cache
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.cve import build, sources
+from vektore.storage.evidence import EvidenceStore
+from vektore.storage.models import EntityType, Fact, Host, Service
+from vektore.storage.registry import get_engine, reset_engine_cache
 
 FIX = Path(__file__).parent / "fixtures" / "cve"
 

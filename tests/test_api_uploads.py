@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.parsers import register_parser
-from pentest_state.parsers.base import FactRecord, HostRecord, HostRef, Record
-from pentest_state.storage.registry import reset_engine_cache
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.parsers import register_parser
+from vektore.parsers.base import FactRecord, HostRecord, HostRef, Record
+from vektore.storage.registry import reset_engine_cache
 
 
 class FailingParser:
@@ -170,7 +170,7 @@ def test_failed_parse_keeps_file_still_referenced_by_evidence(
 def table_counts(data_dir: Path) -> dict[str, int]:
     from sqlalchemy import text
 
-    from pentest_state.storage.registry import get_engine
+    from vektore.storage.registry import get_engine
 
     tables = ["hosts", "services", "facts", "evidence", "quarantine", "attempts"]
     with get_engine(data_dir, "acme").connect() as conn:

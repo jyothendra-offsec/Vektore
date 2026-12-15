@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from pentest_state.parsers import detect_parser, find_parser
-from pentest_state.parsers.base import FactRecord, HostRecord, HostRef, ServiceRecord, ServiceRef
-from pentest_state.parsers.nmap import NmapXmlParser
+from vektore.parsers import detect_parser, find_parser
+from vektore.parsers.base import FactRecord, HostRecord, HostRef, ServiceRecord, ServiceRef
+from vektore.parsers.nmap import NmapXmlParser
 
 FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "python-libnmap"
 DIONAEA = FIXTURES / "dionaea_scan.xml"

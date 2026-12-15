@@ -7,8 +7,8 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pentest_state.cve import build, sources
-from pentest_state.cve.db import (
+from vektore.cve import build, sources
+from vektore.cve.db import (
     CveCpe,
     CveEntry,
     EpssScore,

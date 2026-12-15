@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from pentest_state.app import create_app
-from pentest_state.config import Settings
-from pentest_state.services.report import ReportCve, build_markdown
-from pentest_state.storage.registry import EngagementInfo, ScopeItem, reset_engine_cache
+from vektore.app import create_app
+from vektore.config import Settings
+from vektore.services.report import ReportCve, build_markdown
+from vektore.storage.registry import EngagementInfo, ScopeItem, reset_engine_cache
 
 FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "python-libnmap"
 DIONAEA = FIXTURES / "dionaea_scan.xml"
@@ -88,7 +88,7 @@ def test_evidence_download_bad_sha_404(client: TestClient) -> None:
 
 
 def test_md_text_escapes_a_link_injection() -> None:
-    from pentest_state.services.report import md_text
+    from vektore.services.report import md_text
 
     out = md_text("x](http://evil)")
     assert "](http://evil)" not in out
@@ -96,7 +96,7 @@ def test_md_text_escapes_a_link_injection() -> None:
 
 
 def test_md_code_contains_triple_backticks_without_breaking_out() -> None:
-    from pentest_state.services.report import md_code
+    from vektore.services.report import md_code
 
     out = md_code("a ``` b")
     # Fence must be longer than the 3-backtick run inside, and the content is preserved.
@@ -107,7 +107,7 @@ def test_md_code_contains_triple_backticks_without_breaking_out() -> None:
 
 
 def test_md_text_neutralises_html_and_table_pipes() -> None:
-    from pentest_state.services.report import md_text
+    from vektore.services.report import md_text
 
     out = md_text("<script>|evil|")
     assert "<script>" not in out

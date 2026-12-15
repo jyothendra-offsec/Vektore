@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from pentest_state.cve.sources import (
+from vektore.cve.sources import (
     SourceFormatError,
     check_content_type,
     https_get,
