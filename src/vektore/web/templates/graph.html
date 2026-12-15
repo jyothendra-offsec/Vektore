@@ -3,12 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Graph — {{ engagement.name }}</title>
+  <title>Attack graph — {{ engagement.name }}</title>
   <link rel="stylesheet" href="/static/graph.css">
 </head>
 <body>
   <div class="graph-bar">
+    <a class="brand" href="/engagements/{{ engagement.slug }}">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M4 6 L16 26 L28 6" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>Vektore
+    </a>
     <a href="/engagements/{{ engagement.slug }}">&larr; {{ engagement.name }}</a>
+    <span class="spacer"></span>
+    <label>Attack path:
+      <select id="path"><option value="">— none —</option></select>
+    </label>
+    <label>Layout:
+      <select id="layout">
+        <option value="cose">force</option>
+        <option value="dagre">hierarchical</option>
+        <option value="circle">circular</option>
+      </select>
+    </label>
+    <button id="relayout" type="button">Re-layout</button>
+    <button id="fit" type="button">Fit</button>
+    <button id="export" type="button">Export PNG</button>
+  </div>
+  <div class="graph-bar">
     <span>Show:</span>
     <label><input type="checkbox" data-kind="host" checked> hosts</label>
     <label><input type="checkbox" data-kind="service" checked> services</label>
@@ -16,18 +37,10 @@
     <label><input type="checkbox" data-kind="account" checked> accounts</label>
     <label><input type="checkbox" data-kind="credential" checked> credentials</label>
     <label><input type="checkbox" data-kind="quarantine" checked> quarantine</label>
+    <span class="spacer"></span>
     <label><input type="checkbox" id="f-cred"> only with creds</label>
     <label><input type="checkbox" id="f-cve"> only with CVEs</label>
     <label><input type="checkbox" id="f-pivot"> only pivot paths</label>
-    <span class="spacer"></span>
-    <label>Layout:
-      <select id="layout">
-        <option value="cose">force (COSE)</option>
-        <option value="dagre">hierarchical (dagre)</option>
-      </select>
-    </label>
-    <button id="relayout" type="button">Re-layout</button>
-    <button id="export" type="button">Export PNG</button>
   </div>
   <div class="graph-main">
     <div id="cy" data-slug="{{ engagement.slug }}"></div>

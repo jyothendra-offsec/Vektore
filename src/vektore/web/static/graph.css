@@ -1,25 +1,75 @@
 html, body { height: 100%; margin: 0; }
-body { font: 15px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; }
+body {
+  font: 15px/1.5 system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  color: #e2e8f0;
+}
 
 .graph-bar {
-  display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center;
-  padding: 0.5rem 1rem; border-bottom: 1px solid #8884; font-size: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #1e293b;
+  background: #0b1220;
+  font-size: 0.85rem;
 }
-.graph-bar a { text-decoration: none; font-weight: 600; }
-.graph-bar label { white-space: nowrap; }
+.graph-bar .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+}
+.graph-bar .brand svg { width: 1.1rem; height: 1.1rem; }
+.graph-bar a { color: #22d3ee; text-decoration: none; }
+.graph-bar label { white-space: nowrap; color: #cbd5e1; }
 .graph-bar .spacer { flex: 1; }
-.graph-bar button { font: inherit; padding: 0.2rem 0.6rem; }
+.graph-bar select,
+.graph-bar button {
+  font: inherit;
+  padding: 0.2rem 0.5rem;
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 0.35rem;
+}
+.graph-bar button { cursor: pointer; }
+.graph-bar button:hover { background: #334155; }
+.graph-bar input[type="checkbox"] { accent-color: #06b6d4; }
 
 .graph-main { flex: 1; display: flex; min-height: 0; }
-#cy { flex: 1; min-width: 0; background: #fafafa; }
-@media (prefers-color-scheme: dark) { #cy { background: #16181d; } }
+#cy { flex: 1; min-width: 0; background: #0f172a; }
 
 #sidebar {
-  width: 22rem; max-width: 40vw; overflow: auto; padding: 1rem;
-  border-left: 1px solid #8884;
+  width: 22rem;
+  max-width: 40vw;
+  overflow: auto;
+  padding: 1rem;
+  border-left: 1px solid #1e293b;
+  background: #0b1220;
 }
-#sidebar h2 { font-size: 1rem; margin: 0 0 0.5rem; }
-#sidebar .section { font-weight: 600; margin-top: 0.9rem; }
-#sidebar .k { color: #8889; }
-#sidebar code { font-family: ui-monospace, monospace; word-break: break-all; }
-#sidebar .empty { color: #8889; }
+#sidebar h2 { font-size: 1rem; margin: 0 0 0.5rem; color: #fff; }
+#sidebar .section {
+  font-weight: 600;
+  margin-top: 0.9rem;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+#sidebar .k { color: #94a3b8; }
+#sidebar code {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+  color: #67e8f9;
+  background: #0f172a;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.25rem;
+}
+#sidebar .empty { color: #94a3b8; }
+#sidebar .pathstep { margin: 0.2rem 0; font-size: 0.85rem; }
