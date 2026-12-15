@@ -43,7 +43,10 @@ from vektore.storage.registry import (
     list_engagements,
 )
 from vektore.web.api import (
+    CredentialOut,
     _candidate_out,
+    _gather_report,
+    _report_summary,
     get_engagement,
     get_session,
     get_settings_dep,
@@ -149,6 +152,7 @@ def missing(
     findings = run_rules(session, settings.rules_dir)
     weaknesses = [f for f in findings if f.kind == "weakness"]
     coverage = [f for f in findings if f.kind == "coverage"]
+    checked, total = coverage_stats(session, settings.rules_dir)
     return templates.TemplateResponse(
         request,
         "missing.html",
@@ -156,6 +160,9 @@ def missing(
             "engagement": engagement,
             "weaknesses": weaknesses,
             "coverage": coverage,
+            "coverage_checked": checked,
+            "coverage_total": total,
+            "coverage_pct": round(100 * checked / total) if total else 0,
             "cve_available": cve_data_exists(settings.data_dir),
         },
     )
@@ -401,6 +408,69 @@ def chains_page(
     )
     return templates.TemplateResponse(
         request, "chains.html", {"engagement": engagement, "chains": rows}
+    )
+
+
+@router.get("/engagements/{slug}/credentials", response_class=HTMLResponse)
+def credentials_page(
+    request: Request,
+    engagement: Annotated[EngagementInfo, Depends(get_engagement)],
+    session: Annotated[Session, Depends(get_session)],
+) -> HTMLResponse:
+    rows = session.scalars(select(Credential).order_by(Credential.id))
+    credentials = [CredentialOut.from_row(row) for row in rows]
+    failed = list(
+        session.scalars(
+            select(Attempt)
+            .where(Attempt.result == AttemptResult.FAIL)
+            .order_by(Attempt.timestamp.desc(), Attempt.id.desc())
+        )
+    )
+    return templates.TemplateResponse(
+        request,
+        "credentials.html",
+        {"engagement": engagement, "credentials": credentials, "failed": failed},
+    )
+
+
+@router.get("/engagements/{slug}/report", response_class=HTMLResponse)
+def report_page(
+    request: Request,
+    engagement: Annotated[EngagementInfo, Depends(get_engagement)],
+    session: Annotated[Session, Depends(get_session)],
+    settings: Annotated[Settings, Depends(get_settings_dep)],
+) -> HTMLResponse:
+    confirmed, waived, credentials, cve_confirmed = _gather_report(session, settings)
+    summary = _report_summary(session, confirmed, credentials)
+    return templates.TemplateResponse(
+        request,
+        "report.html",
+        {
+            "engagement": engagement,
+            "summary": summary,
+            "confirmed": confirmed,
+            "waived": waived,
+            "credentials": credentials,
+            "cve_confirmed": cve_confirmed,
+        },
+    )
+
+
+@router.get("/engagements/{slug}/audit", response_class=HTMLResponse)
+def audit_page(
+    request: Request,
+    engagement: Annotated[EngagementInfo, Depends(get_engagement)],
+    session: Annotated[Session, Depends(get_session)],
+    q: str | None = None,
+) -> HTMLResponse:
+    rows = list(session.scalars(select(AuditLog).order_by(AuditLog.id.desc())))
+    if q:
+        needle = q.lower()
+        rows = [
+            r for r in rows if needle in r.action.lower() or needle in str(r.detail or "").lower()
+        ]
+    return templates.TemplateResponse(
+        request, "audit.html", {"engagement": engagement, "rows": rows, "q": q or ""}
     )
 
 

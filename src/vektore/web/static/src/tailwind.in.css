@@ -73,4 +73,82 @@
   .code {
     @apply rounded bg-slate-900 px-1.5 py-0.5 font-mono text-xs text-cyan-300;
   }
+  .muted {
+    @apply text-slate-400;
+  }
+  .empty {
+    @apply card card-pad text-sm text-slate-400;
+  }
+  .link {
+    @apply text-cyan-400 hover:text-cyan-300;
+  }
+  /* Severity badges (shared by coverage, CVE, attempts). */
+  .sev {
+    @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold;
+  }
+  .sev-high {
+    @apply sev bg-red-500/20 text-red-300;
+  }
+  .sev-medium {
+    @apply sev bg-amber-500/20 text-amber-300;
+  }
+  .sev-low {
+    @apply sev bg-sky-500/20 text-sky-300;
+  }
+  .sev-info {
+    @apply sev bg-slate-500/20 text-slate-300;
+  }
+  /* Progress bar. Width is set from data-css-width in app.js (CSP blocks inline styles). */
+  .progress {
+    @apply h-2 w-full overflow-hidden rounded-full bg-slate-700;
+  }
+  .progress-bar {
+    @apply h-full rounded-full bg-cyan-500;
+  }
+  /* Timeline. Dot offsets come from data-css-left in app.js. */
+  .tl {
+    @apply card card-pad space-y-3;
+  }
+  .tl-lane {
+    @apply flex items-center gap-3;
+  }
+  .tl-label {
+    @apply w-28 shrink-0 text-xs uppercase tracking-wide text-slate-400;
+  }
+  .tl-track {
+    @apply relative h-6 flex-1 rounded bg-slate-900;
+  }
+  .tl-dot {
+    @apply absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full ring-2 ring-slate-800;
+  }
+  .tl-axis {
+    @apply flex justify-between pt-1 text-xs text-slate-500;
+  }
+  .tl-badge {
+    @apply badge;
+  }
+  .tl-dot.tl-upload {
+    @apply bg-cyan-400;
+  }
+  .tl-dot.tl-credential {
+    @apply bg-emerald-400;
+  }
+  .tl-dot.tl-cve {
+    @apply bg-red-400;
+  }
+  .tl-dot.tl-action {
+    @apply bg-slate-400;
+  }
+  .tl-badge.tl-upload {
+    @apply bg-cyan-500/20 text-cyan-300;
+  }
+  .tl-badge.tl-credential {
+    @apply bg-emerald-500/20 text-emerald-300;
+  }
+  .tl-badge.tl-cve {
+    @apply bg-red-500/20 text-red-300;
+  }
+  .tl-badge.tl-action {
+    @apply bg-slate-500/20 text-slate-300;
+  }
 }

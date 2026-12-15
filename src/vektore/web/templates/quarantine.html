@@ -1,38 +1,49 @@
 {% extends "base.html" %}
 {% block title %}Quarantine — {{ engagement.name }}{% endblock %}
+{% block breadcrumb %}<span class="px-1 text-slate-600">/</span><span class="text-slate-300">Quarantine</span>{% endblock %}
 {% block content %}
-<p><a href="/engagements/{{ engagement.slug }}">&larr; {{ engagement.name }}</a></p>
-<h1>Quarantine review</h1>
-<p class="muted">Records that fell outside the engagement scope on import. Nothing here is in the model until you admit it.</p>
-
-<form method="post" action="/engagements/{{ engagement.slug }}/quarantine/admit">
-  <p>Admit a single host or domain shown below (a host is added as its own /32, never a wider range), then replay:</p>
-  <p>
-    <input name="value" placeholder="203.0.113.9 or corp.example" required>
-    <input name="reason" placeholder="why this is in scope" required>
-    <button type="submit">Admit and replay</button>
+<div class="mb-4">
+  <h1 class="text-2xl font-bold text-white">Quarantine review</h1>
+  <p class="text-sm text-slate-400">
+    Records that fell outside the engagement scope on import. Nothing here is in the model until
+    you admit it.
   </p>
+</div>
+
+<form method="post" action="/engagements/{{ engagement.slug }}/quarantine/admit"
+      class="card card-pad mb-6 space-y-3">
+  <p class="text-sm text-slate-300">
+    Admit a single host or domain shown below (a host is added as its own /32, never a wider
+    range), then replay:
+  </p>
+  <div class="flex flex-wrap gap-2">
+    <input class="input max-w-xs" name="value" placeholder="203.0.113.9 or corp.example" required>
+    <input class="input max-w-xs" name="reason" placeholder="why this is in scope" required>
+    <button type="submit" class="btn-primary">Admit and replay</button>
+  </div>
 </form>
 
 {% if rows %}
-<table>
-  <thead><tr><th>Type</th><th>Reason</th><th>Locator</th><th>Payload</th><th></th></tr></thead>
-  <tbody>
-  {% for r in rows %}
-    <tr>
-      <td>{{ r.entity_type.value }}</td>
-      <td>{{ r.reason }}</td>
-      <td class="muted">{{ r.locator or "" }}</td>
-      <td><code>{{ r.payload }}</code></td>
-      <td>
-        <form method="post" action="/engagements/{{ engagement.slug }}/quarantine/{{ r.id }}/discard">
-          <button type="submit">Discard</button>
-        </form>
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Type</th><th>Reason</th><th>Locator</th><th>Payload</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><span class="badge-info">{{ r.entity_type.value }}</span></td>
+        <td>{{ r.reason }}</td>
+        <td class="muted">{{ r.locator or "" }}</td>
+        <td><code class="code">{{ r.payload }}</code></td>
+        <td>
+          <form method="post" action="/engagements/{{ engagement.slug }}/quarantine/{{ r.id }}/discard">
+            <button type="submit" class="btn-ghost">Discard</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% else %}
 <p class="empty">Nothing in quarantine.</p>
 {% endif %}

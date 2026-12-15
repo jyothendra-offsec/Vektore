@@ -3,6 +3,18 @@
 // default Function()-based evaluator, so every component is registered
 // with Alpine.data() and templates use only property/method references.
 
+// Apply dynamic offsets/widths from data attributes. Strict CSP forbids inline
+// style attributes, but scripted CSSOM writes are allowed.
+function applyDataStyles() {
+  for (const el of document.querySelectorAll("[data-css-left]")) {
+    el.style.left = el.dataset.cssLeft + "%";
+  }
+  for (const el of document.querySelectorAll("[data-css-width]")) {
+    el.style.width = el.dataset.cssWidth + "%";
+  }
+}
+document.addEventListener("DOMContentLoaded", applyDataStyles);
+
 function summarize(s) {
   if (!s) {
     return "ingested";
@@ -23,6 +35,37 @@ document.addEventListener("alpine:init", () => {
     open: true,
     toggle() {
       this.open = !this.open;
+    },
+  }));
+
+  Alpine.data("credrow", () => ({
+    slug: "",
+    id: "",
+    shown: "",
+    canReveal: false,
+    revealed: false,
+
+    init() {
+      this.slug = this.$el.dataset.slug || "";
+      this.id = this.$el.dataset.id || "";
+      this.shown = this.$el.dataset.masked || "";
+      this.canReveal = this.$el.dataset.hasSecret === "1";
+    },
+
+    async reveal() {
+      try {
+        const resp = await fetch(
+          "/api/engagements/" + this.slug + "/credentials/" + this.id + "/reveal",
+          { method: "POST" },
+        );
+        const data = await resp.json().catch(() => null);
+        if (resp.ok && data && data.secret !== null && data.secret !== undefined) {
+          this.shown = data.secret;
+          this.revealed = true;
+        }
+      } catch (err) {
+        /* leave masked on failure */
+      }
     },
   }));
 

@@ -1,32 +1,41 @@
 {% extends "base.html" %}
 {% block title %}CVE data{% endblock %}
+{% block breadcrumb %}<span class="px-1 text-slate-600">/</span><span class="text-slate-300">CVE data</span>{% endblock %}
 {% block content %}
-<h1>CVE data snapshot</h1>
-<p class="muted">The local vulnerability snapshot shared by every engagement. Updating is the
-only time this tool reaches the network: it downloads public feeds over HTTPS and sends no
-engagement data anywhere.</p>
+<div class="mb-6 max-w-2xl">
+  <h1 class="text-2xl font-bold text-white">CVE data snapshot</h1>
+  <p class="text-sm text-slate-400">
+    The local vulnerability snapshot shared by every engagement. Updating is the only time this
+    tool reaches the network: it downloads public feeds over HTTPS and sends no engagement data
+    anywhere.
+  </p>
+</div>
 
 {% if not status.exists %}
-<p class="empty">No CVE data yet. Download it to enable CVE matching.</p>
+<p class="empty mb-6">No CVE data yet. Download it to enable CVE matching.</p>
 {% else %}
-<table>
-  <thead><tr><th>Source</th><th>Snapshot</th><th>Fetched</th><th>State</th></tr></thead>
-  <tbody>
-  {% for s in status.sources %}
-    <tr>
-      <td>{{ s.source }}</td>
-      <td>{{ s.snapshot_date or "—" }}</td>
-      <td>{{ s.age_days }}d ago</td>
-      <td>{% if s.stale %}<span class="sev sev-medium">stale</span>{% else %}fresh{% endif %}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="card mb-6 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Source</th><th>Snapshot</th><th>Fetched</th><th>State</th></tr></thead>
+    <tbody>
+    {% for s in status.sources %}
+      <tr>
+        <td class="font-medium text-slate-100">{{ s.source }}</td>
+        <td>{{ s.snapshot_date or "—" }}</td>
+        <td class="muted">{{ s.age_days }}d ago</td>
+        <td>{% if s.stale %}<span class="sev-medium">stale</span>{% else %}<span class="badge-ok">fresh</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endif %}
 
-<form method="post" action="/cve-data/update">
-  <p>Download fresh snapshots and rebuild the lookup tables. This can take a while
-  (NVD is paginated and rate-limited).</p>
-  <button type="submit">Update CVE data now</button>
+<form method="post" action="/cve-data/update" class="card card-pad max-w-2xl space-y-3">
+  <p class="text-sm text-slate-400">
+    Download fresh snapshots and rebuild the lookup tables. This can take a while
+    (NVD is paginated and rate-limited).
+  </p>
+  <button type="submit" class="btn-primary">Update CVE data now</button>
 </form>
 {% endblock %}

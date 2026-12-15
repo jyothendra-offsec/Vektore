@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Audit log — {{ engagement.name }}{% endblock %}
+{% block breadcrumb %}<span class="px-1 text-slate-600">/</span><span class="text-slate-300">Audit log</span>{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Audit log</h1>
+    <p class="text-sm text-slate-400">Every sensitive action, newest first: credential reveals, evidence downloads, waivers.</p>
+  </div>
+  <form method="get" action="/engagements/{{ engagement.slug }}/audit" class="flex gap-2">
+    <input class="input max-w-xs" name="q" value="{{ q }}" placeholder="Filter by action or detail…">
+    <button type="submit" class="btn-ghost">Search</button>
+  </form>
+</div>
+
+{% if rows %}
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>When</th><th>Action</th><th>Entity</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="muted whitespace-nowrap">{{ r.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td><span class="badge-info">{{ r.action }}</span></td>
+        <td class="muted">{% if r.entity_type %}{{ r.entity_type.value }}{% if r.entity_id %} #{{ r.entity_id }}{% endif %}{% else %}—{% endif %}</td>
+        <td>{% if r.detail %}<code class="code">{{ r.detail }}</code>{% else %}<span class="muted">—</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">{% if q %}No audit entries match “{{ q }}”.{% else %}No audited actions yet.{% endif %}</p>
+{% endif %}
+{% endblock %}

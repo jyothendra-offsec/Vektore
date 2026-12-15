@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Report — {{ engagement.name }}{% endblock %}
+{% block breadcrumb %}<span class="px-1 text-slate-600">/</span><span class="text-slate-300">Report</span>{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Engagement report</h1>
+    <p class="text-sm text-slate-400">Confirmed weaknesses, confirmed CVEs, and recovered credentials.</p>
+  </div>
+  <div class="flex gap-2">
+    <a class="btn-ghost" href="/api/engagements/{{ engagement.slug }}/report.md">Download Markdown</a>
+    <a class="btn-primary" href="/api/engagements/{{ engagement.slug }}/report.pdf">Download PDF</a>
+  </div>
+</div>
+
+<div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+  <div class="stat"><span class="stat-n">{{ summary.hosts }}</span><span class="stat-l">Hosts</span></div>
+  <div class="stat"><span class="stat-n">{{ summary.services }}</span><span class="stat-l">Services</span></div>
+  <div class="stat"><span class="stat-n">{{ summary.credentials }}</span><span class="stat-l">Credentials</span></div>
+  <div class="stat"><span class="stat-n">{{ summary.attempts }}</span><span class="stat-l">Attempts</span></div>
+  <div class="stat"><span class="stat-n text-red-300">{{ summary.cve_confirmed }}</span><span class="stat-l">Confirmed CVEs</span></div>
+  <div class="stat"><span class="stat-n text-amber-300">{{ summary.findings_high + summary.findings_medium }}</span><span class="stat-l">High/med findings</span></div>
+</div>
+
+<h2 class="mb-2 text-lg font-semibold text-white">Confirmed weaknesses ({{ confirmed | length }})</h2>
+{% if confirmed %}
+<div class="card mb-6 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Severity</th><th>Target</th><th>Weakness</th><th>Advice</th></tr></thead>
+    <tbody>
+    {% for f in confirmed %}
+      <tr>
+        <td><span class="sev-{{ f.severity }}">{{ f.severity }}</span></td>
+        <td><code class="code">{{ f.entity_label }}</code></td>
+        <td class="font-medium text-slate-100">{{ f.title }}</td>
+        <td class="text-slate-300">{{ f.advice }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty mb-6">No confirmed weaknesses yet.</p>
+{% endif %}
+
+<h2 class="mb-2 text-lg font-semibold text-white">Confirmed CVEs ({{ cve_confirmed | length }})</h2>
+{% if cve_confirmed %}
+<div class="card mb-6 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>CVE</th><th>Severity</th><th>CVSS</th><th>Service / host</th></tr></thead>
+    <tbody>
+    {% for c in cve_confirmed %}
+      <tr>
+        <td><a class="link" href="{{ c.nvd_url }}" rel="noreferrer" target="_blank">{{ c.cve_id }}</a></td>
+        <td>{{ c.severity or "—" }}</td>
+        <td>{{ "%.1f"|format(c.cvss_score) if c.cvss_score is not none else "—" }}</td>
+        <td>
+          {% if c.service %}<code class="code">{{ c.service }}</code> {% endif %}
+          {% if c.host_ip %}<span class="muted text-xs">{{ c.host_ip }}</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty mb-6">No confirmed CVEs yet.</p>
+{% endif %}
+
+<h2 class="mb-2 text-lg font-semibold text-white">Recovered credentials ({{ credentials | length }})</h2>
+{% if credentials %}
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Username</th><th>Domain</th><th>Type</th></tr></thead>
+    <tbody>
+    {% for cred in credentials %}
+      <tr>
+        <td class="font-medium text-slate-100">{{ cred.username }}</td>
+        <td>{{ cred.domain_name or "—" }}</td>
+        <td><span class="badge-info">{{ cred.secret_type.value }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">No credentials recovered yet.</p>
+{% endif %}
+{% endblock %}

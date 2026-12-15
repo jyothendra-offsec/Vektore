@@ -159,3 +159,36 @@ def test_upload_page_renders_dropzone(client: TestClient) -> None:
     assert 'x-data="uploader"' in body
     assert 'data-slug="lab"' in body
     assert "/static/app.js" in body
+
+
+def test_coverage_page_shows_progress(client: TestClient) -> None:
+    body = client.get("/engagements/lab/missing").text
+    assert "Coverage" in body
+    assert "progress-bar" in body  # checklist progress bar
+    assert "data-css-width" in body  # width applied via CSP-safe scripted CSSOM
+
+
+def test_credentials_page_renders(client: TestClient) -> None:
+    response = client.get("/engagements/lab/credentials")
+    assert response.status_code == 200
+    body = response.text
+    assert "Credentials" in body
+    assert "Failed attempts" in body
+
+
+def test_report_page_has_download_links(client: TestClient) -> None:
+    response = client.get("/engagements/lab/report")
+    assert response.status_code == 200
+    body = response.text
+    assert "Engagement report" in body
+    assert "/api/engagements/lab/report.md" in body
+    assert "/api/engagements/lab/report.pdf" in body
+
+
+def test_audit_page_renders_and_filters(client: TestClient) -> None:
+    response = client.get("/engagements/lab/audit")
+    assert response.status_code == 200
+    assert "Audit log" in response.text
+    filtered = client.get("/engagements/lab/audit", params={"q": "no-such-action-xyz"})
+    assert filtered.status_code == 200
+    assert "No audit entries match" in filtered.text

@@ -1,46 +1,59 @@
 {% extends "base.html" %}
 {% block title %}Attempts — {{ engagement.name }}{% endblock %}
+{% block breadcrumb %}<span class="px-1 text-slate-600">/</span><span class="text-slate-300">Attempts</span>{% endblock %}
 {% block content %}
-<p><a href="/engagements/{{ engagement.slug }}">&larr; {{ engagement.name }}</a></p>
-<h1>Attempts ledger</h1>
+<div class="mb-4">
+  <h1 class="text-2xl font-bold text-white">Attempts ledger</h1>
+  <p class="text-sm text-slate-400">Every technique tried and how it landed. Successes and failures both.</p>
+</div>
 
-<form method="post" action="/engagements/{{ engagement.slug }}/attempts">
-  <p>
-    <input name="tool" placeholder="tool" required>
-    <input name="target" placeholder="target" required>
-    <input name="technique" placeholder="technique" required>
-    <select name="result"><option>success</option><option selected>fail</option><option>untested</option></select>
+<form method="post" action="/engagements/{{ engagement.slug }}/attempts"
+      class="card card-pad mb-6 space-y-3">
+  <div class="grid gap-2 sm:grid-cols-4">
+    <input class="input" name="tool" placeholder="tool" required>
+    <input class="input" name="target" placeholder="target" required>
+    <input class="input" name="technique" placeholder="technique" required>
+    <select class="input" name="result">
+      <option>success</option><option selected>fail</option><option>untested</option>
+    </select>
+  </div>
+  <div class="grid gap-2 sm:grid-cols-3">
+    <input class="input" name="username" placeholder="username (optional)">
+    <input class="input" name="domain" placeholder="domain (optional)">
+    <input class="input" name="host_ip" placeholder="host IP (optional)">
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <input class="input flex-1" name="note" placeholder="note (optional)">
+    <button type="submit" class="btn-primary">Add attempt</button>
+  </div>
+  <p class="muted text-xs">
+    Do not enter a password here. The ledger records that an attempt was made, not the secret.
   </p>
-  <p>
-    <input name="username" placeholder="username (optional)">
-    <input name="domain" placeholder="domain (optional)">
-    <input name="host_ip" placeholder="host IP (optional)">
-  </p>
-  <p>
-    <input name="note" placeholder="note (optional)" size="60">
-    <button type="submit">Add attempt</button>
-  </p>
-  <p class="muted note">Do not enter a password here. The ledger records that an attempt was made, not the secret.</p>
 </form>
 
 {% if attempts %}
-<table>
-  <thead><tr><th>When</th><th>Tool</th><th>Target</th><th>Technique</th><th>Result</th><th>Who</th><th>Source</th><th>Note</th></tr></thead>
-  <tbody>
-  {% for a in attempts %}
-    <tr>
-      <td class="muted">{{ a.timestamp.strftime("%Y-%m-%d %H:%M") }}</td>
-      <td>{{ a.tool }}</td>
-      <td><code>{{ a.target }}</code></td>
-      <td>{{ a.technique }}</td>
-      <td><span class="sev sev-{{ 'high' if a.result.value == 'fail' else 'info' }}">{{ a.result.value }}</span></td>
-      <td>{% if a.username %}{{ a.username }}{% if a.domain_name %}@{{ a.domain_name }}{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
-      <td class="muted">{{ a.source.value }}</td>
-      <td>{{ a.note or "" }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr>
+      <th>When</th><th>Tool</th><th>Target</th><th>Technique</th><th>Result</th><th>Who</th>
+      <th>Source</th><th>Note</th>
+    </tr></thead>
+    <tbody>
+    {% for a in attempts %}
+      <tr>
+        <td class="muted whitespace-nowrap">{{ a.timestamp.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ a.tool }}</td>
+        <td><code class="code">{{ a.target }}</code></td>
+        <td>{{ a.technique }}</td>
+        <td><span class="sev-{{ 'high' if a.result.value == 'fail' else 'info' }}">{{ a.result.value }}</span></td>
+        <td>{% if a.username %}{{ a.username }}{% if a.domain_name %}@{{ a.domain_name }}{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="muted">{{ a.source.value }}</td>
+        <td>{{ a.note or "" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% else %}
 <p class="empty">No attempts recorded yet.</p>
 {% endif %}

@@ -1,20 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Timeline — {{ engagement.name }}{% endblock %}
+{% block breadcrumb %}<span class="px-1 text-slate-600">/</span><span class="text-slate-300">Timeline</span>{% endblock %}
 {% block content %}
-<p><a href="/engagements/{{ engagement.slug }}">&larr; {{ engagement.name }}</a></p>
-<h1>Engagement timeline</h1>
-<p class="muted">Narrative progression, earliest on the left. Low- and medium-confidence CVE
-candidates and pivot chains are recomputed on every upload, so they carry no stable
-discovery time and are left off here.</p>
+<div class="mb-4">
+  <h1 class="text-2xl font-bold text-white">Engagement timeline</h1>
+  <p class="text-sm text-slate-400">
+    Narrative progression, earliest on the left. Low- and medium-confidence CVE candidates and
+    pivot chains are recomputed on every upload, so they carry no stable discovery time and are
+    left off here.
+  </p>
+</div>
 
 {% if timeline.events %}
-<div class="tl">
+<div class="tl mb-6">
   {% for kind, title, lane in timeline.lanes() %}
   <div class="tl-lane">
     <div class="tl-label">{{ title }}</div>
     <div class="tl-track">
       {% for e in lane %}
-      <span class="tl-dot tl-{{ kind }}" style="left: {{ e.pos }}%"
+      <span class="tl-dot tl-{{ kind }}" data-css-left="{{ e.pos }}"
             title="{{ e.when.strftime('%Y-%m-%d %H:%M') }} — {{ e.label }}"></span>
       {% endfor %}
     </div>
@@ -26,19 +30,21 @@ discovery time and are left off here.</p>
   </div>
 </div>
 
-<h2>Events</h2>
-<table>
-  <thead><tr><th>When</th><th>Type</th><th>Event</th></tr></thead>
-  <tbody>
-  {% for e in timeline.chronological %}
-    <tr>
-      <td class="muted note">{{ e.when.strftime("%Y-%m-%d %H:%M") }}</td>
-      <td><span class="tl-badge tl-{{ e.kind }}">{{ e.kind }}</span></td>
-      <td>{{ e.label }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<h2 class="mb-2 text-lg font-semibold text-white">Events</h2>
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>When</th><th>Type</th><th>Event</th></tr></thead>
+    <tbody>
+    {% for e in timeline.chronological %}
+      <tr>
+        <td class="muted whitespace-nowrap">{{ e.when.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td><span class="tl-badge tl-{{ e.kind }}">{{ e.kind }}</span></td>
+        <td>{{ e.label }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% else %}
 <p class="empty">No events yet. Upload tool output to begin the timeline.</p>
 {% endif %}

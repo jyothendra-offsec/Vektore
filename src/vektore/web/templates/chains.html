@@ -1,46 +1,55 @@
 {% extends "base.html" %}
 {% block title %}Credential chains — {{ engagement.name }}{% endblock %}
+{% block breadcrumb %}<span class="px-1 text-slate-600">/</span><span class="text-slate-300">Credential chains</span>{% endblock %}
 {% block content %}
-<p><a href="/engagements/{{ engagement.slug }}">&larr; {{ engagement.name }}</a></p>
-<h1>Credential pivot chains</h1>
-<p class="muted">Lateral-movement paths: a credential works on a host, that host yields
-another credential, and so on. Longest first. Chains that reach a domain controller or
-gain admin access are flagged.</p>
+<div class="mb-4">
+  <h1 class="text-2xl font-bold text-white">Credential pivot chains</h1>
+  <p class="text-sm text-slate-400">
+    Lateral-movement paths: a credential works on a host, that host yields another credential, and
+    so on. Longest first. Chains that reach a domain controller or gain admin access are flagged.
+  </p>
+</div>
 
 {% if chains %}
-<table>
-  <thead><tr><th>Hops</th><th>Flags</th><th>Path</th></tr></thead>
-  <tbody>
-  {% for c in chains %}
-    <tr>
-      <td>{{ c.length }}</td>
-      <td>
-        {% if c.reaches_dc %}<span class="sev sev-high">DC</span>{% endif %}
-        {% if c.reaches_admin %}<span class="sev sev-medium">admin</span>{% endif %}
-      </td>
-      <td>
-        <details>
-          <summary>
-            <code>{{ c.path[0].credential }}</code> →
-            <code>{{ c.path[-1].host_ip or "host" }}</code>
-            {% if c.length > 1 %}<span class="muted">({{ c.length }} hops)</span>{% endif %}
-          </summary>
-          <ol>
-          {% for step in c.path %}
-            <li><code>{{ step.credential }}</code> → <code>{{ step.host_ip or "host" }}</code>
-              {% if step.admin %}<span class="sev sev-medium">admin</span>{% endif %}
-              {% if step.is_dc %}<span class="sev sev-high">DC</span>{% endif %}
-            </li>
-          {% endfor %}
-          </ol>
-        </details>
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="card overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Hops</th><th>Flags</th><th>Path</th></tr></thead>
+    <tbody>
+    {% for c in chains %}
+      <tr>
+        <td class="font-semibold text-white">{{ c.length }}</td>
+        <td class="space-x-1">
+          {% if c.reaches_dc %}<span class="sev-high">DC</span>{% endif %}
+          {% if c.reaches_admin %}<span class="sev-medium">admin</span>{% endif %}
+        </td>
+        <td>
+          <details>
+            <summary class="cursor-pointer text-slate-200">
+              <code class="code">{{ c.path[0].credential }}</code> →
+              <code class="code">{{ c.path[-1].host_ip or "host" }}</code>
+              {% if c.length > 1 %}<span class="muted">({{ c.length }} hops)</span>{% endif %}
+            </summary>
+            <ol class="mt-2 space-y-1 border-l border-slate-700 pl-4">
+            {% for step in c.path %}
+              <li>
+                <code class="code">{{ step.credential }}</code> →
+                <code class="code">{{ step.host_ip or "host" }}</code>
+                {% if step.admin %}<span class="sev-medium">admin</span>{% endif %}
+                {% if step.is_dc %}<span class="sev-high">DC</span>{% endif %}
+              </li>
+            {% endfor %}
+            </ol>
+          </details>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% else %}
-<p class="empty">No pivot chains. They appear once a credential is seen to work on a host
-and another credential is tied to an account on that host.</p>
+<p class="empty">
+  No pivot chains. They appear once a credential is seen to work on a host and another credential
+  is tied to an account on that host.
+</p>
 {% endif %}
 {% endblock %}
