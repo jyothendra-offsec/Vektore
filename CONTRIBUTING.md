@@ -26,8 +26,14 @@ uv run uvicorn pentest_state.app:app
 
 ## Ground rules
 
-- **Everything runs locally.** No telemetry, no network calls, no analytics. A
-  contribution that phones home will not be merged.
+- **The app never phones home.** No telemetry, no analytics, no background network
+  calls, and nothing about an engagement ever leaves the machine. The one deliberate
+  exception is the operator-initiated CVE data update (`python -m pentest_state.cve
+  update`, or the button on the `/cve-data` page): it downloads public vulnerability
+  feeds over HTTPS and sends no engagement data anywhere. All CVE matching runs
+  offline against the local snapshot. A contribution that adds any other network
+  call, that makes a request without the operator asking for it, or that sends
+  engagement data out, will not be merged.
 - **Never commit real engagement or client data.** Test fixtures are synthetic,
   or real *published* samples with a clear license (see
   `tests/fixtures/third_party/`). Lab files you are still sanitising go in

@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 
 from pentest_state.app import create_app
 from pentest_state.config import Settings
-from pentest_state.storage.registry import reset_engine_cache
+from pentest_state.services.report import ReportCve, build_markdown
+from pentest_state.storage.registry import EngagementInfo, ScopeItem, reset_engine_cache
 
 FIXTURES = Path(__file__).parent / "fixtures" / "third_party" / "python-libnmap"
 DIONAEA = FIXTURES / "dionaea_scan.xml"
@@ -121,3 +122,45 @@ def test_evidence_download_is_audited(client: TestClient) -> None:
     downloads = [a for a in audit if a["action"] == "evidence.download"]
     assert len(downloads) == 1
     assert downloads[0]["detail"]["sha256"] == sha
+
+
+def _engagement() -> EngagementInfo:
+    from datetime import datetime
+
+    return EngagementInfo(
+        slug="lab",
+        name="Lab",
+        created_at=datetime(2026, 1, 1),
+        scope=[ScopeItem(kind="cidr", value="10.0.0.0/24")],
+    )
+
+
+def test_report_confirmed_cve_section_and_escaping() -> None:
+    cve = ReportCve(
+        cve_id="CVE-2021-41773",
+        nvd_url="https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
+        severity="critical",
+        cvss_score=9.8,
+        epss_score=0.999,
+        kev=True,
+        exploit=True,
+        description="path traversal [x](http://evil) and `backticks`",
+        host_ip="10.0.0.5",
+        service="443/tcp http",
+        matched_cpe="cpe:/a:apache:http_server:2.4.49",
+        evidence_sha256="a" * 64,
+    )
+    md = build_markdown("lab", _engagement(), [], [], [], [cve])
+    assert "## Confirmed CVEs" in md
+    assert "Observed — tool output" in md
+    assert "[CVE-2021-41773](https://nvd.nist.gov/vuln/detail/CVE-2021-41773)" in md
+    assert "KEV yes; exploit yes" in md
+    assert "/api/engagements/lab/evidence/" + "a" * 64 in md
+    # The untrusted description cannot inject a link or a code fence.
+    assert "[x](http://evil)" not in md
+    assert "\\[x\\]\\(http://evil\\)" in md
+
+
+def test_report_omits_cve_section_when_none() -> None:
+    md = build_markdown("lab", _engagement(), [], [], [], [])
+    assert "## Confirmed CVEs" not in md

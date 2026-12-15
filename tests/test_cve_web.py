@@ -157,3 +157,21 @@ def test_cve_data_page_renders(client, data_dir):
     html = client.get("/cve-data").text
     assert "CVE data snapshot" in html
     assert "Update CVE data now" in html
+
+
+def test_confirmed_candidate_appears_in_report(client, data_dir):
+    _ready(client, data_dir)
+    cand_id = client.get("/api/engagements/lab/cve/candidates").json()[0]["id"]
+    client.post(
+        f"/api/engagements/lab/cve/{cand_id}/confirm",
+        files={"file": ("nuclei.txt", b"[CVE-2021-41773] confirmed", "text/plain")},
+    )
+    report = client.get("/api/engagements/lab/report.md").text
+    assert "## Confirmed CVEs" in report
+    assert "CVE-2021-41773" in report
+
+
+def test_unconfirmed_candidate_stays_out_of_report(client, data_dir):
+    _ready(client, data_dir)
+    report = client.get("/api/engagements/lab/report.md").text
+    assert "## Confirmed CVEs" not in report
