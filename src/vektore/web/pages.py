@@ -14,12 +14,14 @@ from vektore.config import Settings
 from vektore.cve import build as cve_build
 from vektore.cve.candidates import confirm_candidate
 from vektore.cve.db import cve_data_exists
+from vektore.paths.service import ordered_paths
 from vektore.rules.engine import coverage_stats, run_rules
 from vektore.services.attempts import record_manual_attempt
 from vektore.services.quarantine import ScopeValueError, admit_entry, discard
 from vektore.services.timeline import build_timeline
 from vektore.storage.evidence import EvidenceStore
 from vektore.storage.models import (
+    AttackPath,
     Attempt,
     AttemptResult,
     AuditLog,
@@ -284,6 +286,7 @@ def engagement_home(
         "credentials": count(Credential),
         "attempts": count(Attempt),
         "chains": count(Chain),
+        "paths": count(AttackPath),
         "cve_confirmed": cve_tier(CveConfidence.CONFIRMED),
         "cve_medium": cve_tier(CveConfidence.MEDIUM),
         "cve_low": cve_tier(CveConfidence.LOW),
@@ -530,6 +533,18 @@ def audit_page(
         ]
     return templates.TemplateResponse(
         request, "audit.html", {"engagement": engagement, "rows": rows, "q": q or ""}
+    )
+
+
+@router.get("/engagements/{slug}/paths", response_class=HTMLResponse)
+def paths_page(
+    request: Request,
+    engagement: Annotated[EngagementInfo, Depends(get_engagement)],
+    session: Annotated[Session, Depends(get_session)],
+) -> HTMLResponse:
+    paths = ordered_paths(session)
+    return templates.TemplateResponse(
+        request, "paths.html", {"engagement": engagement, "paths": paths}
     )
 
 

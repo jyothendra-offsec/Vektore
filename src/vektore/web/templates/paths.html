@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Attack paths — {{ engagement.name }}{% endblock %}
+{% block breadcrumb %}<span class="px-1 text-slate-600">/</span><span class="text-slate-300">Attack paths</span>{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-white">Attack paths</h1>
+  <p class="max-w-3xl text-sm text-slate-400">
+    Ranked routes from the tester's starting position to high-value targets — domain
+    controllers, admin-access hosts, and hosts with a confirmed CVE — over the credentials,
+    validations, CVE candidates and same-subnet reachability imported so far. Fewest hops first.
+  </p>
+</div>
+
+{% set edge_label = {
+  "known_credential": "holds credential",
+  "validates_on": "validates on",
+  "looted_from_host": "loots credential from",
+  "exploit_cve": "exploits CVE on",
+} %}
+
+{% if paths %}
+<div class="space-y-4">
+  {% for p in paths %}
+  <div class="card card-pad" data-path-id="{{ p.id }}"
+       data-nodes="{% for s in p.steps %}{{ s.to_node }}{% if not loop.last %},{% endif %}{% endfor %}">
+    <div class="mb-3 flex flex-wrap items-center gap-2">
+      {% if p.target_kind == "dc" %}<span class="sev-high">Domain controller</span>
+      {% elif p.target_kind == "admin" %}<span class="sev-medium">Admin access</span>
+      {% else %}<span class="sev-low">CVE target</span>{% endif %}
+      <span class="font-semibold text-white">{{ p.target_label }}</span>
+      {% if p.kind == "lateral" %}<span class="badge-info">lateral only</span>{% endif %}
+      <span class="ml-auto text-xs text-slate-400">
+        {{ p.length }} hop{{ "s" if p.length != 1 }} · weight {{ "%.1f"|format(p.weight) }}
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+      {% if p.steps %}<code class="code">{{ p.steps[0].from_label }}</code>{% endif %}
+      {% for s in p.steps %}
+        <span class="text-slate-500">—</span>
+        <span class="text-xs text-slate-400">
+          {{ edge_label.get(s.edge_type, s.edge_type) }}{% if s.confidence %} <span class="sev-high">{{ s.confidence }}</span>{% endif %}
+        </span>
+        <span class="text-slate-500">→</span>
+        <code class="code">{{ s.to_label }}</code>
+      {% endfor %}
+    </div>
+    <div class="mt-3">
+      <a class="link text-xs"
+         href="/engagements/{{ engagement.slug }}/graph?path={{ p.id }}">Show on graph →</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">
+  No attack paths yet. They appear once the imported data connects a starting point (a captured
+  credential or an exploitable CVE) to a domain controller, an admin-access host, or a confirmed
+  CVE target. Upload NetExec or BloodHound output, or confirm a CVE, to build them.
+</p>
+{% endif %}
+{% endblock %}

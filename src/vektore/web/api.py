@@ -15,6 +15,7 @@ from vektore.cve import build as cve_build
 from vektore.cve.candidates import confirm_candidate, refresh_candidates
 from vektore.parsers import HEAD_BYTES, detect_parser, find_parser
 from vektore.parsers.base import Parser
+from vektore.paths.service import ordered_paths, refresh_paths
 from vektore.rules.engine import run_rules
 from vektore.services.attempts import record_manual_attempt
 from vektore.services.chains import refresh_chains
@@ -222,6 +223,7 @@ async def upload(
             summary = ingest_records(session, evidence, chosen.parse(path), scope)
             refresh_candidates(session, settings.data_dir)
             refresh_chains(session)
+            refresh_paths(session)
             out = UploadOut(
                 parser=chosen.name,
                 evidence=EvidenceOut.model_validate(evidence, from_attributes=True),
@@ -1031,4 +1033,37 @@ def engagement_chains(session: Annotated[Session, Depends(get_session)]) -> list
             path=r.path,
         )
         for r in rows
+    ]
+
+
+# --- Attack paths ----------------------------------------------------------------
+
+
+class AttackPathOut(BaseModel):
+    id: int
+    target_label: str
+    target_kind: str
+    length: int
+    weight: float
+    reaches_dc: bool
+    reaches_admin: bool
+    kind: str
+    steps: list[dict[str, Any]]
+
+
+@router.get("/engagements/{slug}/paths", response_model=list[AttackPathOut])
+def engagement_paths(session: Annotated[Session, Depends(get_session)]) -> list[AttackPathOut]:
+    return [
+        AttackPathOut(
+            id=r.id,
+            target_label=r.target_label,
+            target_kind=r.target_kind,
+            length=r.length,
+            weight=r.weight,
+            reaches_dc=r.reaches_dc,
+            reaches_admin=r.reaches_admin,
+            kind=r.kind,
+            steps=r.steps,
+        )
+        for r in ordered_paths(session)
     ]

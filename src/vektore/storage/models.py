@@ -393,3 +393,25 @@ class Chain(Base):
     reaches_admin: Mapped[bool] = mapped_column(Boolean, default=False)
     path: Mapped[list[Any]] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class AttackPath(Base):
+    """A ranked attack path from an entry point to a high-value target.
+
+    Computed over the unified graph (credentials, hosts, CVE candidates, admin/DC facts,
+    same-subnet reachability) by a weighted shortest-path search, recomputed on each upload
+    and stored whole like chains and candidates. ``steps`` is a snapshot list of edges.
+    """
+
+    __tablename__ = "attack_paths"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    target_label: Mapped[str] = mapped_column(String(255))
+    target_kind: Mapped[str] = mapped_column(String(16))
+    length: Mapped[int] = mapped_column(Integer)
+    weight: Mapped[float] = mapped_column(Float)
+    reaches_dc: Mapped[bool] = mapped_column(Boolean, default=False)
+    reaches_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+    kind: Mapped[str] = mapped_column(String(16), default="impact")
+    steps: Mapped[list[Any]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
