@@ -2,12 +2,12 @@
 
 ## Authorized use only
 
-pentest-state is a record-keeping tool for penetration tests you are authorized
+Vektore is an engagement-state engine for penetration tests you are authorized
 to perform. It stores the output of security tools and the secrets those tools
 recover. Use it only for engagements you have written permission to carry out,
 and handle the data under the terms of that engagement.
 
-pentest-state never scans, connects to, or attacks any target. It only reads
+Vektore never scans, connects to, or attacks any target. It only reads
 files you give it.
 
 ## What the data holds
@@ -41,7 +41,7 @@ written to the engagement's audit log.
 
 ## Reporting a vulnerability
 
-If you find a security problem in pentest-state itself, please report it through
+If you find a security problem in Vektore itself, please report it through
 GitHub's private vulnerability reporting on this repository (the **Report a
 vulnerability** button under the **Security** tab) rather than opening a public
 issue. Give enough detail to reproduce it. There is no email contact for

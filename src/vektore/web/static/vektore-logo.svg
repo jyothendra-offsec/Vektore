@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" width="160" height="40"
+     role="img" aria-label="Vektore">
+  <defs>
+    <linearGradient id="v" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#5eead4"/>
+    </linearGradient>
+  </defs>
+  <!-- Mark: a "V" drawn as an attack path between three network nodes. -->
+  <g fill="none" stroke="url(#v)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 8 L18 32 L30 8"/>
+  </g>
+  <circle cx="6" cy="8" r="3" fill="#22d3ee"/>
+  <circle cx="30" cy="8" r="3" fill="#22d3ee"/>
+  <circle cx="18" cy="32" r="3" fill="#5eead4"/>
+  <!-- Wordmark -->
+  <text x="42" y="27" font-family="system-ui, -apple-system, Segoe UI, sans-serif"
+        font-size="22" font-weight="700" fill="#f8fafc">Vektore</text>
+</svg>

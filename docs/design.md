@@ -1,6 +1,6 @@
 # Design
 
-pentest-state ingests output from tools a pentester already ran and keeps
+Vektore ingests output from tools a pentester already ran and keeps
 one persistent model of an engagement. It never runs tools itself.
 
 ## Decisions
