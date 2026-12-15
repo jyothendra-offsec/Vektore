@@ -49,16 +49,16 @@ def test_engagement_home_links_to_sections(client: TestClient) -> None:
         "/engagements/lab/missing",
         "/engagements/lab/attempts",
         "/engagements/lab/quarantine",
-        "/api/engagements/lab/report.md",
+        "/engagements/lab/report",
     ):
         assert href in body
 
 
 def test_engagement_dashboard_shows_stats_and_activity(client: TestClient) -> None:
     body = client.get("/engagements/lab").text
-    assert 'class="cards"' in body
     assert "Hosts" in body and "Credentials" in body
     assert "Coverage" in body  # coverage progress section
+    assert "Riskiest hosts" in body  # riskiest-hosts panel
     assert "Recent activity" in body
     assert "Uploaded f.txt" in body  # upload shows in the activity feed
     assert 'id="mini"' in body and "/static/dashboard.js" in body  # mini graph preview

@@ -21,7 +21,7 @@
     .then((r) => (r.ok ? r.json() : { nodes: [], edges: [] }))
     .then((data) => {
       if (!data.nodes || !data.nodes.length) {
-        el.innerHTML = "<p class='muted note' style='padding:1rem'>No entities to graph yet.</p>";
+        el.innerHTML = "<p class='muted p-4 text-sm'>No entities to graph yet.</p>";
         return;
       }
       const cy = cytoscape({
@@ -50,6 +50,6 @@
       cy.fit(undefined, 10);
     })
     .catch(() => {
-      el.innerHTML = "<p class='muted note' style='padding:1rem'>Graph unavailable.</p>";
+      el.innerHTML = "<p class='muted p-4 text-sm'>Graph unavailable.</p>";
     });
 })();

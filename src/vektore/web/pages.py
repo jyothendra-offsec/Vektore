@@ -27,7 +27,9 @@ from vektore.storage.models import (
     Credential,
     CveCandidate,
     CveConfidence,
+    EntityType,
     Evidence,
+    Fact,
     Host,
     Quarantine,
     QuarantineStatus,
@@ -198,6 +200,61 @@ def timeline_page(
     )
 
 
+def _fact_true_hosts(session: Session, key: str) -> set[int]:
+    return {
+        f.entity_id
+        for f in session.scalars(
+            select(Fact).where(Fact.entity_type == EntityType.HOST, Fact.key == key)
+        )
+        if f.value
+    }
+
+
+def _riskiest_hosts(session: Session, limit: int = 5) -> list[dict]:
+    """Top hosts by exposure: confirmed/candidate CVEs, admin access, DC role."""
+    dc_hosts = _fact_true_hosts(session, "ad.is_dc")
+    admin_hosts = _fact_true_hosts(session, "smb.admin_access")
+    cve_counts = dict(
+        session.execute(
+            select(CveCandidate.host_id, func.count())
+            .where(CveCandidate.host_id.is_not(None))
+            .group_by(CveCandidate.host_id)
+        ).all()
+    )
+    svc_counts = dict(
+        session.execute(select(Service.host_id, func.count()).group_by(Service.host_id)).all()
+    )
+    rows: list[dict] = []
+    for host in session.scalars(select(Host)):
+        cves = cve_counts.get(host.id, 0)
+        is_admin = host.id in admin_hosts
+        is_dc = host.id in dc_hosts
+        if not (cves or is_admin or is_dc):
+            continue
+        rows.append(
+            {
+                "ip": host.ip,
+                "cves": cves,
+                "services": svc_counts.get(host.id, 0),
+                "is_admin": is_admin,
+                "is_dc": is_dc,
+                "score": cves * 2 + (3 if is_dc else 0) + (2 if is_admin else 0),
+            }
+        )
+    rows.sort(key=lambda r: (r["score"], r["cves"]), reverse=True)
+    return rows[:limit]
+
+
+def _chain_summary(session: Session) -> dict:
+    chains = list(session.scalars(select(Chain)))
+    return {
+        "count": len(chains),
+        "longest": max((c.length for c in chains), default=0),
+        "reach_dc": sum(1 for c in chains if c.reaches_dc),
+        "reach_admin": sum(1 for c in chains if c.reaches_admin),
+    }
+
+
 @router.get("/engagements/{slug}", response_class=HTMLResponse)
 def engagement_home(
     request: Request,
@@ -242,6 +299,8 @@ def engagement_home(
             "engagement": engagement,
             "stats": stats,
             "activity": _recent_activity(session),
+            "riskiest": _riskiest_hosts(session),
+            "chain_summary": _chain_summary(session),
             "cve_available": cve_data_exists(settings.data_dir),
         },
     )
