@@ -1,0 +1,5 @@
+Running nxc against 1 target
+SMB         10.10.10.10     445    DC01             [*] Windows Server 2019 Build 17763 x64 (name:DC01) (domain:CORP.LOCAL) (signing:True) (SMBv1:False)
+LDAP        10.10.10.10     389    DC01             [+] CORP.LOCAL\svc_ldap:LdapP@ssw0rd
+WINRM       10.10.10.10     5985   DC01             [+] CORP.LOCAL\administrator:Passw0rd123! (Pwn3d!)
+RDP         10.10.10.30     3389   WS01             [-] CORP.LOCAL\guest:guest STATUS_LOGON_FAILURE

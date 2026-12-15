@@ -1,0 +1,7 @@
+SMB         10.10.10.10     445    DC01             [*] Enumerated shares
+SMB         10.10.10.10     445    DC01             Share           Permissions     Remark
+SMB         10.10.10.10     445    DC01             -----           -----------     ------
+SMB         10.10.10.10     445    DC01             ADMIN$                          Remote Admin
+SMB         10.10.10.10     445    DC01             C$              READ,WRITE      Default share
+SMB         10.10.10.10     445    DC01             IPC$            READ            Remote IPC
+SMB         10.10.10.10     445    DC01             SYSVOL          READ            Logon server share

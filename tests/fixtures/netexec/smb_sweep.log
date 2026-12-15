@@ -1,0 +1,3 @@
+SMB         10.10.10.10     445    DC01             [*] Windows Server 2019 Build 17763 x64 (name:DC01) (domain:CORP.LOCAL) (signing:True) (SMBv1:False)
+SMB         10.10.10.20     445    FILESRV01        [*] Windows Server 2016 Build 14393 x64 (name:FILESRV01) (domain:CORP.LOCAL) (signing:False) (SMBv1:True)
+SMB         10.10.10.30     445    WS01             [*] Windows 10 Build 19041 x64 (name:WS01) (domain:CORP.LOCAL) (signing:False) (SMBv1:False)

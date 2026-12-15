@@ -1,0 +1,4 @@
+SMB         10.10.10.10     445    DC01             [1m[32m[+][0m CORP.LOCAL\administrator:Passw0rd123! (Pwn3d!)
+SMB         10.10.10.10     445    DC01             [1m[31m[-][0m CORP.LOCAL\bob:Summer2024! STATUS_LOGON_FAILURE
+SMB         10.10.10.10     445    DC01             [1m[31m[-][0m CORP.LOCAL\olduser:Winter2023 STATUS_ACCOUNT_DISABLED
+SMB         10.10.10.20     445    FILESRV01        [1m[32m[+][0m CORP.LOCAL\svc_backup:aad3b435b51404eeaad3b435b51404ee:31d6cfe0d16ae931b73c59d7e0c089c0 (Pwn3d!)
